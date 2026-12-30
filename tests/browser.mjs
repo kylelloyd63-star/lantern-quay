@@ -330,14 +330,22 @@ async function run(){
       assert.equal(await warn(),false);
       await p.keyboard.down('PageDown');await p.waitForFunction(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})));await p.keyboard.up('PageDown');
       assert.equal(await warn(),true);
+      const keepWalk=async()=>{
+        await click(p,'help');p.once('dialog',d=>d.dismiss());await click(p,'home');
+        assert(await p.locator('#manual').isHidden());assert.equal(await focus(p),'help');
+        assert.match(await p.getByRole('status').filter({hasText:'walk was kept'}).innerText(),/walk was kept/);
+        assert((await p.title()).endsWith('Pier Walk'));assert.equal(await warn(),true);
+      };
+      await keepWalk();
       await p.keyboard.press('Escape');assert.equal(await focus(p),'restore');assert.equal(await warn(),true);
+      await keepWalk();assert(await p.locator('#restore').isVisible());
       p.once('dialog',d=>d.dismiss());
       await load(p,'discard.png',card('Lantern-Quay.png'));
       assert(await p.locator('#restore').isVisible());assert((await p.title()).endsWith('Pier Walk'));
       await click(p,'restore');
       await click(p,'help');p.once('dialog',d=>d.accept());await click(p,'home');
       assert((await p.title()).endsWith('Market Lane'));assert.equal(await warn(),false);
-      await p.context().close();ok('unload handler follows changes, cancelled import and accepted replacement');
+      await p.context().close();ok('cancel reveals the kept walk in both modes, accepting a switch clears the unload warning');
     }
     {
       const p=await open(file,'?walk=market');

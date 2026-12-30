@@ -42,7 +42,7 @@ SOFTWARE.
 <meta property="og:image:alt" content="Lanterns and flags over Market Lane at dusk, facing the harbor lighthouse">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f1110">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'sha256-4FWapTm4QHl4zGGUBD56XviKudCVD4C3EWNtaVz3fpk='; script-src 'sha256-O9XThrPlyBidzkfLhZcu8afM2n/UleqI/Y5onzo+bfg='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'sha256-4FWapTm4QHl4zGGUBD56XviKudCVD4C3EWNtaVz3fpk='; script-src 'sha256-nf4596HI8ISR2xY2dO3lX2ikXxkM5NnM0+XrwvM+Guc='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%230d2230%27/%3E%3Cpath d=%27M20 4 32 25Q20 42 8 25ZM20 13 12 26 20 21 28 26Z%27 fill=%27%2391f6d3%27 fill-rule=%27evenodd%27/%3E%3C/svg%3E">
 <title>Lantern Quay · A playable PNG by Dripstatic Studios</title>
 <style>
@@ -1385,7 +1385,7 @@ function allowReplace(){
  if(!moved)return true;
  const ok=window.confirm('Replace your unsaved walk? Cancel to keep it.');
  last=performance.now();release();
- if(!ok)say('Your unsaved walk was kept.');
+ if(!ok){if(manual.open)manual.close();say('Your unsaved walk was kept.')}
  return ok;
 }
 function say(msg,ms=2750){

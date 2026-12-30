@@ -37,23 +37,37 @@ try{
    return el.matches(':focus-visible')&&s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>=2&&s.outlineColor!=='rgba(0, 0, 0, 0)';
  });
  assert(await ring(),'Keyboard focus ring missing');
- const contrast=await p.evaluate(()=>{
+ const {contrast,dimmed}=await p.evaluate(()=>{
    const color=x=>x.match(/[\d.]+/g).map(Number);
    const y=rgb=>rgb.slice(0,3).reduce((v,x,i)=>{
      const f=x/255;return v+[.2126,.7152,.0722][i]*(f<=.04045?f/12.92:((f+.055)/1.055)**2.4);
    },0);
-   return ['#count','#goal','#lamps','#run','#tips strong','#save'].map(sel=>{
-     const el=document.querySelector(sel);
-     const ink=color(getComputedStyle(el).color);
-     let parent=el,bg;
-     do{bg=color(getComputedStyle(parent).backgroundColor);parent=parent.parentElement}while(bg[3]===0&&parent);
-     const alpha=bg[3]??1;
-     const backdrop=bg.slice(0,3).map(v=>alpha*v+(1-alpha)*255);
-     const a=y(ink)+.05,b=y(backdrop)+.05;
+   // Composite text and adjacent background independently. Each parent
+   // applies its own opacity to its whole group before the next layer.
+   const over=(fg,bg)=>{
+     const a=fg[3]??1,b=(bg[3]??1)*(1-a);
+     return [...fg.slice(0,3).map((v,i)=>(a*v+b*bg[i])/(a+b||1)),a+b];
+   };
+   const measure=sel=>{
+     const el=document.querySelector(sel),white=[255,255,255,1];
+     let ink=color(getComputedStyle(el).color),backdrop=[0,0,0,0];
+     for(let n=el;n&&n!==document.body;n=n.parentElement){
+       const style=getComputedStyle(n),bg=color(style.backgroundColor);
+       ink=over(ink,bg);backdrop=over(backdrop,bg);
+       ink[3]*=Number(style.opacity);backdrop[3]*=Number(style.opacity);
+     }
+     const a=y(over(ink,white))+.05,b=y(over(backdrop,white))+.05;
      return [sel,Math.round(100*Math.max(a,b)/Math.min(a,b))/100];
-   });
+   };
+   const contrast=['#count','#goal','#lamps','#run','#tips strong','#save'].map(measure);
+   const ancestor=document.querySelector('#tips'),prior=ancestor.style.opacity;
+   ancestor.style.opacity='0.2';
+   const dimmed=measure('#tips strong')[1];
+   ancestor.style.opacity=prior;
+   return {contrast,dimmed};
  });
- report.contrast=contrast;
+ report.contrast=contrast;report.dimmedControl=dimmed;
+ assert(dimmed<4.5,'The HUD contrast check missed a deliberately faded parent');
  for(const [sel,ratio] of contrast)assert(ratio>=4.5,sel+' has insufficient HUD contrast on a white background ('+ratio+')');
  const run=p.locator('#run');
  report.forcedColors=[];
