@@ -52,7 +52,7 @@ Playing requires JavaScript and WebGL 2. Recording requires CompressionStream an
 | `node tests/browser.mjs` | Real Chromium, direct files and loopback HTTPS, all three lanterns, animated pixels, multi-touch emulation, downloads, fresh-tab reopen and graphics recovery |
 | `node tests/accessibility.mjs` | Five interface states with axe-core, focus, control names, forced colors and HUD contrast |
 
-Use Node 20.15+ on 20.x, 22.2+ on 22.x, or a supported newer release with [zlib.crc32](https://nodejs.org/api/zlib.html#zlibcrc32data-value). The browser checks need Playwright and Chromium. The HTTPS test uses OpenSSL. Accessibility checks also use axe-core. The browser suite uses Playwright 1.62.1 with Chromium. The accessibility suite also uses axe-core 4.14.1.
+Use Node 20.15+ on 20.x, 22.2+ on 22.x, or a supported newer release with [zlib.crc32](https://nodejs.org/api/zlib.html#zlibcrc32data-value). The browser suite uses Playwright 1.62.1, Chromium and OpenSSL. The accessibility suite also uses axe-core 4.14.1. See the [workflow](.github/workflows/checks.yml) and [results](https://github.com/kylelloyd63-star/lantern-quay/actions/workflows/checks.yml).
 
 Use `PLAYWRIGHT_PATH`, `CHROME_PATH`, `OPENSSL` or `AXE_PATH` to select local tools. Set `QUAY_SOFTWARE=1` for software rendering or `QUAY_TEST_OUTPUT` to a fresh directory for evidence. The browser checks enforce the player’s content policy. The accessibility pass allows a local copy of axe-core in an isolated context. Physical touch devices and screen readers still need human testing.
 

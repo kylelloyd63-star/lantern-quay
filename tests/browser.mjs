@@ -113,7 +113,7 @@ async function run(){
         if(x.startsWith(https)||x.startsWith('file:')||x.startsWith('blob:')||x.startsWith('data:'))return r.continue();
         report.errors.push('Unexpected network request');return r.abort();
       });
-      const p=await ctx.newPage();p.setDefaultTimeout(16000);
+      const p=await ctx.newPage();p.setDefaultTimeout(45000);
       p.on('pageerror',e=>report.errors.push(e.message));p.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().slice(0,145))});
       await p.goto(base+params);
       if(options.javaScriptEnabled!==false)await p.waitForSelector('#back');
@@ -124,7 +124,7 @@ async function run(){
     const focus=p=>p.evaluate(()=>document.activeElement.id);
     const snap=async(p,name)=>{if(keep)await p.screenshot({path:join(output,name+'.png')})};
     const download=async p=>{
-      const [d]=await Promise.all([p.waitForEvent('download',{timeout:45000}),click(p,'save')]);
+      const [d]=await Promise.all([p.waitForEvent('download',{timeout:120000}),click(p,'save')]);
       assert.equal(await d.failure(),null);
       const bytes=readFileSync(await d.path());
       return {name:d.suggestedFilename(),bytes};
@@ -161,12 +161,30 @@ async function run(){
     for(const base of [file,https]){
       const p=await open(base,'?walk=pier');
       await p.keyboard.down('ArrowRight');await p.waitForFunction(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})));await p.keyboard.up('ArrowRight');
-      await p.keyboard.down('PageUp');await p.waitForTimeout(150);await p.keyboard.up('PageUp');
+      await p.keyboard.down('PageUp');
+      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      await p.keyboard.up('PageUp');
       await p.keyboard.press('Escape');await p.waitForSelector('#restore');assert.equal(await focus(p),'restore');
       await snap(p,'resume');
       p.once('dialog',d=>d.dismiss());await click(p,'enter');assert(await p.locator('#restore').isVisible());
       await click(p,'restore');assert.equal(await focus(p),'scene');
-      await p.keyboard.down('ArrowLeft');await p.waitForTimeout(2080);await p.keyboard.up('ArrowLeft');
+      // Slow software renderers can take several seconds per frame. Keep turning until
+      // the on-screen bearing has actually swept over two seconds of recorded time.
+      await p.evaluate(()=>{
+        const needle=document.querySelector('#needle');
+        const angle=()=>parseFloat(needle.style.transform.slice(7));
+        let previous=angle();window.sweep=0;
+        const observe=new MutationObserver(()=>{
+          const current=angle(),delta=current-previous;
+          window.sweep+=Math.atan2(Math.sin(delta),Math.cos(delta));
+          previous=current;
+          if(window.sweep>=3.8)observe.disconnect();
+        });
+        observe.observe(needle,{attributes:true,attributeFilter:['style']});
+      });
+      await p.keyboard.down('ArrowLeft');
+      await p.waitForFunction(()=>window.sweep>=3.8,null,{timeout:90000});
+      await p.keyboard.up('ArrowLeft');
       const pending=download(p);
       await p.waitForSelector('#work');
       assert(await p.locator('#player').evaluate(e=>e.inert));
@@ -194,8 +212,11 @@ async function run(){
       const box=await p.locator('#stick').boundingBox();
       const a={x:box.x+box.width/2,y:box.y+box.height*.26,id:1};
       const event=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+      const goal=await state(p,'goal');
       await event('touchStart',[a]);await event('touchStart',[a,{x:240,y:245,id:2}]);
-      await event('touchMove',[a,{x:294,y:212,id:2}]);await p.waitForTimeout(400);await event('touchEnd',[]);
+      await event('touchMove',[a,{x:294,y:212,id:2}]);
+      await p.waitForFunction(start=>document.querySelector('#goal').textContent!==start,goal);
+      await event('touchEnd',[]);
       const d=await download(p);assert.equal(d.name,'Lantern-Quay-compact.png');
       assert.equal(d.bytes.readUInt32BE(16),480);assert.equal(d.bytes.readUInt32BE(20),270);
       const parts=parse(d.bytes),last=parts.rows.at(-1);
@@ -360,7 +381,7 @@ async function run(){
       await walk('a',1460);await p.keyboard.down('Shift');await walk('w',2830);await p.keyboard.up('Shift');
       assert.equal(await state(p,'count'),'3 / 3 lit');assert.match(await state(p,'goal'),/released/);
       await snap(p,'lanterns');
-      const [d]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.evaluate(()=>document.querySelector('#save').click())]);
+      const [d]=await Promise.all([p.waitForEvent('download',{timeout:120000}),p.evaluate(()=>document.querySelector('#save').click())]);
       const bytes=readFileSync(await d.path()),info=parse(bytes);
       assert.equal(info.rows.at(-1)[5],7);assert.equal(info.rows[0][5],3);
       await p.context().close();
