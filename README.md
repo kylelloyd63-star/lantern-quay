@@ -1,50 +1,61 @@
-# Lantern Quay · A playable PNG
+# Lantern Quay
 
-**Click either picture to walk into it.** No install, download or sign-in needed.
+**Walk into a picture. Light the three lanterns. Send someone the last two seconds of your walk.**
 
-Use **WASD** and drag to look, or use the **stick** and swipe on your phone. Walk up to the three turquoise lanterns to light them. Then look out over the water.
+[**Play in your browser**](https://kylelloyd63-star.github.io/lantern-quay/) · [Download for offline play](https://github.com/kylelloyd63-star/lantern-quay/releases/latest/download/Lantern-Quay-Offline.zip) · [Release notes](https://github.com/kylelloyd63-star/lantern-quay/releases/latest)
 
-[![Walk into Market Lane under the bunting and find all three lanterns](docs/previews/market.jpg)](https://kylelloyd63-star.github.io/lantern-quay/?walk=market)
+[![Walk into Market Lane under the bunting, facing the lighthouse](docs/previews/market.jpg)](https://kylelloyd63-star.github.io/lantern-quay/?walk=market)
 
-[**Walk into Market Lane →**](https://kylelloyd63-star.github.io/lantern-quay/?walk=market) · Frame 17 · All three lanterns are waiting.
+[**Market Lane →**](https://kylelloyd63-star.github.io/lantern-quay/?walk=market) · Start here. Follow the arrow to each turquoise lantern. A lantern lights when you walk close enough. After the third, look out to sea.
 
 [![Step onto the pier by the last lantern, looking toward the lighthouse](docs/previews/pier.jpg)](https://kylelloyd63-star.github.io/lantern-quay/?walk=pier)
 
-[**Step onto the pier →**](https://kylelloyd63-star.github.io/lantern-quay/?walk=pier) · Frame 10 · One lantern left.
+[**Pier Walk →**](https://kylelloyd63-star.github.io/lantern-quay/?walk=pier) · One lantern left. Walk forward for a quick ending, then turn around to see the market across the water.
 
-## Take a walk
+## Make a postcard
 
-| Action | Desktop | Touch |
+1. Walk somewhere you like. Choose **Save PNG** while walking. Allow the download if prompted.
+2. Send the unchanged PNG with [this player link](https://kylelloyd63-star.github.io/lantern-quay/). An animated PNG viewer shows the clip. Sending it as a file helps keep the walk intact.
+3. Your friend can choose **Open PNG** or drop the file on the player. The last frame opens first. Pick any frame, choose **Step inside** and take a different path.
+
+**Want a smaller file?** Choose **? → New postcard → Compact → Continue**. Compact records 480 × 270 instead of 640 × 360. Both keep the same movement data and 24 views in two seconds. The postcard is always wide, even if you play in portrait. A very short walk repeats its first view.
+
+## Controls
+
+| Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
-| Walk | WASD or up and down arrows | Drag the left stick |
-| Look | Drag the view or turn with left and right arrows | Swipe the view |
+| Walk | WASD or up and down arrows | Hold the stick to walk forward or drag it to steer |
+| Look around | Drag the scene or turn with left and right arrows. Tilt with Page Up and Page Down. | Swipe the scene |
 | Run | Hold Shift or toggle Sprint | Toggle Sprint |
-| Return to your starting clip | Esc or Picture | Picture |
+| Return to the clip | Esc or Picture | Picture |
+| Change walks or recording size | ? | ? |
 
-Choose **?** to switch walks. Choose **Picture** to scrub through a clip and **Step inside** to enter another frame. Save your walk before switching or returning to the clip.
+In **Picture**, scrub through the clip or press Play. **Resume walk** returns to an unsaved walk. **Step inside** starts from the selected frame and asks before replacing progress. Save before reloading or closing the tab. If graphics are interrupted, give the browser time to restore the scene before you reload.
 
-## Send a playable picture
+**Save PNG** in Picture keeps the current file unchanged. Use it to retry a download. Online, you can download either original from Picture. Offline, extract the ZIP and open `docs/index.html` with its neighboring folders intact. Look in [docs/cards](docs/cards/) for the two originals.
 
-1. Walk somewhere new and choose **Save PNG**. The player records your last two seconds in an animated PNG. If prompted, allow the download. If a download does not appear, press **Save PNG** again in picture mode.
-2. Send the unchanged file and [the player link](https://kylelloyd63-star.github.io/lantern-quay/). A regular animated PNG viewer can play the clip. Screenshots and recompressed copies can lose the walk.
-3. In the player, choose **Open PNG** or drop the file on the page. The last frame opens first. Pick any moment and choose **Step inside**.
+## How the picture works
 
-To keep an original instead, choose **Picture** on a fresh walk and then **Save PNG**. Both originals are also in the [cards folder](docs/cards/).
+The player rebuilds the harbor in 3D. The PNG stores an animation and six numbers per frame for position, viewing direction, time and which lanterns are lit. The walk can continue beyond what you see in the picture. The two pictures on this page link directly to frame 17 of Market Lane and frame 10 of Pier Walk.
 
-## How it works
+The player reads data from a postcard and runs no code from it. It checks file structure, checksums, field ranges and walkable positions. With DecompressionStream it also checks the image scanlines and filter types. Otherwise it flags the unverified image. These checks cannot prove who made a file or whether the picture matches the walk.
 
-Each postcard contains 24 animation frames and six numbers per frame. Those numbers track ground position, view angles, scene time and the lit lanterns. The player builds the same 3D harbor from each viewpoint, including streets outside the picture. Only postcards made for this scene work here.
+Imports and exports stay on your device. The player has no analytics or account system. Screenshots, image editors and messaging apps that re-encode the image can erase the walk. Only postcards for this harbor work here.
 
-The small player includes both sets of positions, so the walk starts without fetching the full PNGs. The two linked images above are stills from the corresponding frames. A wider or taller window changes how much of the scene you see.
+## Run the checks
 
-The player checks chunk checksums, layout, record size, field ranges and walkable positions. It never executes code from a PNG. These checks cannot authenticate a sender or establish that a picture matches its position record. Imported files and exported walks stay on your device.
+Playing requires JavaScript and WebGL 2. Recording requires CompressionStream and access to canvas pixels. The player has no build step, server requirement or runtime dependencies.
 
-## Run offline
+| Command | Coverage |
+| --- | --- |
+| `node verify.mjs` | Original cards, starting frames, movement, collision, recording, timing, content policy and damaged files using a simulated browser |
+| `node tests/browser.mjs` | Real Chromium, direct files and loopback HTTPS, all three lanterns, animated pixels, multi-touch emulation, downloads, fresh-tab reopen and graphics recovery |
+| `node tests/accessibility.mjs` | Five interface states with axe-core, focus, control names, forced colors and HUD contrast |
 
-Open **docs/index.html** with its neighboring folders intact. The player needs JavaScript and WebGL 2. Exporting a new walk also needs the browser's CompressionStream API. No build or local server is required.
+Use Node 20.15+ on 20.x, 22.2+ on 22.x, or a supported newer release with [zlib.crc32](https://nodejs.org/api/zlib.html#zlibcrc32data-value). The browser checks need Playwright and Chromium. The HTTPS test uses OpenSSL. Accessibility checks also use axe-core. The browser suite uses Playwright 1.62.1 with Chromium. The accessibility suite also uses axe-core 4.14.1.
 
-Run `node verify.mjs` with Node.js 22.15 or newer to check both original PNGs, the two linked entry frames, movement, saving, reopening and damage rejection. This offline test uses a simulated document and image buffer. It does not exercise a browser, GPU or download permissions.
+Use `PLAYWRIGHT_PATH`, `CHROME_PATH`, `OPENSSL` or `AXE_PATH` to select local tools. Set `QUAY_SOFTWARE=1` for software rendering or `QUAY_TEST_OUTPUT` to a fresh directory for evidence. The browser checks enforce the player’s content policy. The accessibility pass allows a local copy of axe-core in an isolated context. Physical touch devices and screen readers still need human testing.
 
-Made by Dripstatic Studios. Free to play. Share your walks as PNGs.
+Made by **Dripstatic Studios**. Free to play. Share your own walks as PNGs.
 
-© 2026 Dripstatic Studios LLC. All rights reserved. The shader hash credit and its license appear in [the player](docs/index.html).
+© 2026 Dripstatic Studios LLC. All rights reserved. [Rights and credits](NOTICE.md)

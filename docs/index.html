@@ -31,24 +31,35 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Step into a moonlit harbor, light three lanterns and save your walk as a playable animated PNG.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lantern Quay · Walk into a picture">
+<meta property="og:description" content="Find the three turquoise lanterns. Save a two-second postcard someone else can step into.">
+<meta property="og:url" content="https://kylelloyd63-star.github.io/lantern-quay/">
+<meta property="og:image" content="https://kylelloyd63-star.github.io/lantern-quay/previews/market.jpg">
+<meta property="og:image:width" content="640">
+<meta property="og:image:height" content="360">
+<meta property="og:image:alt" content="Lanterns and flags over Market Lane at dusk, facing the harbor lighthouse">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f1110">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'sha256-Qeuz/wt2e3Fn3X9IVM0e5HPM6wLZfDr6VB4GNmg8fkY='; script-src 'sha256-TCHj6wXG9jvo3pMYFsNWB1L2C+JryhqRlyoNzr3lkPY='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%230d2230%27/%3E%3Cpath d=%27M20 4 32 25Q20 42 8 25ZM20 13 12 26 20 21 28 26Z%27 fill=%27%2391f6d3%27 fill-rule=%27evenodd%27/%3E%3C/svg%3E">
 <title>Lantern Quay · A playable PNG by Dripstatic Studios</title>
 <style>
 :root{color-scheme:dark;--ink:#fff7e7;--line:#fff4d634;--panel:#101a20e0;--sea:#91f6d3;--g:#2e7d5b;--mono:ui-monospace,Menlo,Consolas,monospace;--gap:clamp(14px,3.15vw,62px);font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:#0f1110}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
-body{user-select:none;-webkit-user-select:none}
+canvas,#walk,.controls{user-select:none;-webkit-user-select:none}
 h1,h2,p{margin:0}
 canvas,#fallback{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;touch-action:none}
 canvas{cursor:pointer}
 .live canvas{cursor:grab}
 .live canvas:active{cursor:grabbing}
+#hero:before{content:"";position:absolute;inset:-40px -8vw -12px;z-index:-1;background:linear-gradient(transparent,#07101a73 28%,#07101a78 85%,transparent)}
 #scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#080d1d9c,transparent 22%,transparent 54%,#080c1999 77%,#090f18f9);transition:opacity .45s}
 .live #scrim{opacity:.34}
-.flex,header,.brand,.controls,.timeline,.mainrow,.mark,.tag,button,.infoTop,.quest,.split,#bearing,#tips{display:flex;align-items:center}
+header,.brand,.controls,.timeline,.mainrow,.mark,button,.infoTop,.quest,.split,#bearing,#tips{display:flex;align-items:center}
 header,.mainrow,.infoTop,.split{justify-content:space-between}
 header{position:absolute;inset:max(18px,env(safe-area-inset-top)) var(--gap) auto;gap:10px}
 button{height:46px;min-width:46px;gap:9px;justify-content:center;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(15px);font:650 14px/1.2 system-ui,sans-serif;letter-spacing:-.015em;padding:0 16px;cursor:pointer;touch-action:manipulation;transition:background .17s,transform .17s,color .17s}
@@ -57,7 +68,13 @@ button:active{transform:translateY(1px) scale(.98)}
 button:disabled{opacity:.6;cursor:wait}
 :focus-visible{outline:3px solid var(--sea);outline-offset:4px}
 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px;flex:none}
-.brand{gap:13px;text-shadow:0 2px 12px #05060c}
+.brand{gap:10px;text-shadow:0 2px 12px #05060c}
+@media(min-width:781px){
+ .brand{padding:5px 16px 5px 7px;border:1px solid #fff4d629;background:#091924de;border-radius:17px;backdrop-filter:blur(12px)}
+}
+@media(min-width:661px) and (max-width:780px){
+ .brand div:not(.mark){display:none}
+}
 .brand b{display:block;line-height:1.22;letter-spacing:-.03em;font-weight:740;font-size:17px}
 .mark{justify-content:center;width:42px;height:46px;color:var(--sea);filter:drop-shadow(0 1px 5px #081028)}
 .mark svg{width:40px;height:45px;stroke-width:1.45}
@@ -65,11 +82,12 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .controls{gap:8px}
 .square{padding:0}
 #help{font:600 18px Georgia,serif}
-#hero{position:absolute;bottom:max(env(safe-area-inset-bottom),4.5vh);left:var(--gap);right:var(--gap);pointer-events:none}
+#hero{isolation:isolate;position:absolute;bottom:max(env(safe-area-inset-bottom),4.5vh);left:var(--gap);right:var(--gap);pointer-events:none}
 #hero button,#hero input,#hero .timeline{pointer-events:auto}
 .mainrow{gap:20px;align-items:flex-end}
 h1,h2{font:500 clamp(46px,6.4vw,98px)/1.04 Georgia,'Times New Roman',serif;letter-spacing:-.057em;text-shadow:0 3px 25px #14133073}
-#subtitle{font-size:clamp(14px,1.32vw,18px);opacity:.94;display:block;letter-spacing:-.014em;margin-top:8px}
+#caption{text-shadow:0 1px 4px #08121c,0 1px 16px #08121c}#caption h1{text-shadow:inherit}
+#subtitle{font-size:clamp(14px,1.32vw,18px);display:block;letter-spacing:-.014em;margin-top:8px}
 .cta{background:var(--sea);border-color:var(--sea);color:#0d312c;box-shadow:0 6px 34px #12352025}
 #enter{font-size:18px;padding:0 27px;gap:20px;height:62px;border-radius:19px;flex-shrink:0;letter-spacing:-.03em}
 #enter svg{width:25px;height:25px}
@@ -91,15 +109,15 @@ output b{color:var(--sea)}
 #tips{position:absolute;bottom:max(env(safe-area-inset-bottom),4vh);left:50%;transform:translateX(-50%);background:#0f1920bc;border:1px solid var(--line);padding:10px 17px;gap:14px;border-radius:14px;font-size:13px;white-space:nowrap;pointer-events:none}
 #tips strong{color:var(--sea);font:600 12px var(--mono)}
 #stick{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:var(--gap);width:112px;height:112px;border:1px solid #fff7d857;border-radius:60px;background:#07162e70;backdrop-filter:blur(4px);touch-action:none}
-#stick span{border-radius:26px;height:46px;width:46px;background:#cffff1cf;box-shadow:0 0 14px #7fffd83d;display:block;pointer-events:none}
+#stick span{border-radius:26px;height:46px;width:46px;background:#cffff1cf;box-shadow:0 0 14px #7fffd83d;display:block;flex:none;pointer-events:none}
 #stick svg{position:absolute;width:100px;height:100px;stroke:#effff4;stroke-width:1.5;pointer-events:none}
 #run{position:absolute;right:var(--gap);bottom:max(24px,env(safe-area-inset-bottom))}
 #run[aria-pressed=true]{background:var(--g);border-color:var(--sea)}
 #touchTip{display:none}
-dialog{background:#101a1b;color:var(--ink);padding:26px;max-width:min(450px,92vw);max-height:89dvh;border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 100px #0009}
+dialog{background:#101a1b;color:var(--ink);padding:clamp(16px,4vw,26px);overflow:auto;max-width:min(450px,92vw);max-height:89dvh;border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 100px #0009}
 dialog::backdrop{background:#040a17b8;backdrop-filter:blur(5px)}
 h2{font-size:36px;margin:14px 0}
-dialog p{font-size:15px;color:#d9e2df;margin:13px 0}
+dialog p{font-size:15px;color:#d9e2df;margin:10px 0}
 dialog strong{color:var(--sea)}
 dialog button{flex-shrink:0}
 .split{gap:10px;margin-top:20px}
@@ -108,8 +126,10 @@ progress{display:block;width:100%;height:12px;accent-color:var(--sea)}
 #failure{position:absolute;inset:auto 0 0;padding:26px;background:#091221ed;z-index:30}
 #failure p{margin:12px 0;max-width:580px}
 .drop:after{content:'Drop your Lantern Quay PNG here';position:absolute;inset:12px;border:2px dashed var(--sea);background:#0d322aca;display:grid;place-items:center;text-align:center;padding:20px;font-size:24px;pointer-events:none;border-radius:22px}
-@media (max-width:840px),(any-pointer:coarse){
+@media (pointer:coarse){
  #tips{display:none}#touchTip{display:block;position:absolute;right:var(--gap);bottom:max(90px,calc(env(safe-area-inset-bottom) + 68px));font-size:13px;text-shadow:0 1px 6px black;pointer-events:none}
+}
+@media (max-width:840px){
  #take{display:none}
  #enter{height:54px;font-size:16px;gap:12px;padding:0 20px}
 }
@@ -127,21 +147,104 @@ progress{display:block;width:100%;height:12px;accent-color:var(--sea)}
 @media(max-width:400px){.controls button{padding:0 10px;gap:6px}.live .controls button svg{display:none}}
 @media(max-height:550px){
  #hero{bottom:10px}.timeline{margin-top:9px;padding-top:4px}.mainrow{display:flex}#enter{width:auto;height:46px;margin-top:0}
- h1{font-size:38px}#subtitle,.brand .micro,#tips{display:none}header{top:8px}#quest{top:62px}
+ h1{font-size:38px}#subtitle,.brand .micro,#tips{display:none}header{top:8px}#quest{top:74px}
  #stick{width:96px;height:96px;bottom:14px}#stick svg{width:90px;height:90px}
- #announce{top:48%}
+}
+#sizeChoice{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;flex-wrap:wrap}
+#size{background:#152c31;border:1px solid var(--line);color:var(--sea);min-height:44px;max-width:100%;padding:8px;border-radius:12px;font:inherit}
+#size:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+#resume{width:100%;margin-top:12px}#resume:focus-visible{outline-offset:1px}dialog p{user-select:text;-webkit-user-select:text}
+.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;margin:0}
+#scene:focus-visible{outline-offset:-2px;outline-width:2px}
+#announce:empty{padding:0;border:0}#announce{overflow-wrap:anywhere}
+#work:focus{outline:none}
+noscript p{padding:24px;background:var(--panel);color:var(--ink)}
+body:has(>noscript p)>:not(noscript){display:none!important}
+#again{display:flex;gap:10px;align-items:center;pointer-events:auto}
+#restore{background:#102624;border-color:var(--sea);color:var(--sea)}
+#format{display:none}
+#tips,#touchTip,#format{background:#0a1822de}
+@media (pointer:fine) and (orientation:portrait){
+ body #format{bottom:max(79px,calc(env(safe-area-inset-bottom) + 58px))}
+}
+@media (max-height:550px){
+ #again button{white-space:nowrap}
+}
+@media (max-height:300px){
+ header .controls button{height:42px}
+}
+@media (max-width:355px){
+ .live .controls button{white-space:nowrap;padding:0 6px;font-size:12px}
+ .live .controls button.square{padding:0}
+}
+
+#touchTip,#format{padding:7px 10px;border-radius:10px}
+@media (orientation:portrait){
+ #format{display:block;position:absolute;right:var(--gap);bottom:max(149px,calc(env(safe-area-inset-bottom) + 129px));font:12px var(--mono);pointer-events:none}
+}
+@media (max-width:840px){
+ #tips{gap:10px;bottom:max(150px,calc(env(safe-area-inset-bottom) + 130px))}
+}
+@media (max-width:660px){
+ #again{margin-top:12px}#again button{height:50px;margin:0;flex:1;font-size:14px;padding:0 8px;min-height:46px}
+ #tips{gap:7px;padding:8px 10px;font-size:12px}
+ #tips span:nth-child(3){display:none}
+ .live #announce{top:auto;bottom:208px}
+}
+@media (max-height:550px){
+ #again{margin:0}
+ #again button{height:46px;padding:0 12px;font-size:14px}
+ #again button svg{display:none}
+ #touchTip,#format{display:none}
+ #announce{top:46%;font-size:12px;padding:8px 12px}
+ .live #announce{top:auto;bottom:14px;max-width:42%}
+}
+@media (max-width:440px){
+ #tips span:nth-child(2){display:none}
+ #again button svg,.controls button svg{display:none}
+ #touchTip{font-size:11px;max-width:46%}
+}
+@media(max-width:480px) and (max-height:550px){
+ .mainrow{display:block}#again{margin-top:8px}#again button{flex:1;padding:0 8px}
+ body:not(.live) #announce{top:21%}
+}
+@media (forced-colors:active){
+ :focus-visible{outline:3px solid Highlight!important;outline-offset:-6px!important}
+ #run[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+}
+@media(max-height:300px){
+ #quest{top:60px;left:50%;transform:translateX(-50%);padding:5px 8px;white-space:nowrap}
+ #stick{width:74px;height:74px;bottom:8px}#stick svg{width:70px;height:70px}
+ #run{bottom:8px}
+ #hero .mainrow>div:first-child{display:none}#again{width:100%}
+ #hero .timeline{margin-top:6px;padding:0}
+ #announce,.live #announce{top:auto;bottom:6px;max-width:42%;font-size:11px;padding:4px 6px}
+ body:not(.live) #announce{top:52px;bottom:auto;max-width:95%;padding:1px 4px;font-size:10px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ #failure{padding:12px}#failure h2{font-size:22px;margin:4px 0}#failure p{font-size:13px;margin:6px 0}
+}
+@supports (padding:max(1px,2px)){
+ header,#hero{left:max(var(--gap),env(safe-area-inset-left));right:max(var(--gap),env(safe-area-inset-right))}
+ #stick{left:max(var(--gap),env(safe-area-inset-left))}
+ #run,#touchTip,#format{right:max(var(--gap),env(safe-area-inset-right))}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important}
+ button:active,.cta:hover{transform:none}
 }
 </style>
 </head>
 <body>
-<svg hidden style="display:none" aria-hidden="true">
+<noscript><p>Lantern Quay needs JavaScript. Enable it and open this page again to walk into the harbor.</p></noscript>
+<svg hidden aria-hidden="true">
  <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 18l3-7h16l-3 9H5a2 2 0 0 1-2-2Z"/></symbol>
  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4l13 8-13 8Z"/></symbol>
  <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
 </svg>
+<main aria-label="Lantern Quay">
 <img id="fallback" alt="Moonlit street leading to a lighthouse on the water" hidden>
-<canvas id="scene" aria-label="Lantern Quay. Use WASD or the left stick to walk. Drag to look around."></canvas>
+<div id="player">
+<canvas id="scene" tabindex="-1" aria-label="Lantern Quay. Use WASD or the left stick to walk. Drag to look or use the left and right arrows and Page Up and Page Down."></canvas>
 <div id="scrim"></div>
 <header>
  <div class="brand">
@@ -149,47 +252,57 @@ progress{display:block;width:100%;height:12px;accent-color:var(--sea)}
   <div><b>Dripstatic Studios</b><div class="micro">Playable PNG</div></div>
  </div>
  <div class="controls">
-  <button id="back" hidden aria-label="Return to original picture">‹ Picture</button>
-  <button id="open"><svg><use href="#i-open"/></svg>Open PNG</button>
+  <button id="back" hidden aria-label="Picture · Return to the starting clip">‹ Picture</button>
+  <button id="open"><svg aria-hidden="true"><use href="#i-open"/></svg>Open PNG</button>
   <input type="file" hidden id="input" accept=".png,image/png">
-  <button id="save"><svg><use href="#i-save"/></svg>Save PNG</button>
-  <button id="help" class="square" aria-label="How to play">?</button>
+  <button id="save"><svg aria-hidden="true"><use href="#i-save"/></svg>Save PNG</button>
+  <button id="help" class="square" aria-haspopup="dialog" aria-label="How to play (?)">?</button>
  </div>
 </header>
-<div id="hero" hidden>
+<section id="hero" hidden>
  <div class="mainrow">
-  <div><h1>Lantern Quay</h1><p id="subtitle">Pick a frame. Walk into the picture.</p></div>
-  <button class="cta" id="enter">Step inside <svg viewBox="0 0 24 24"><path d="M3 12h13m-5-5 5 5-5 5M7 7V3h14v18H7v-4"/></svg></button>
+  <div id="caption"><h1>Lantern Quay</h1><p id="subtitle">Pick a frame. Walk into the picture.</p></div>
+  <div id="again"><button id="restore" hidden>Resume walk</button>
+  <button class="cta" id="enter">Step inside <svg viewBox="0 0 24 24"><path d="M3 12h13m-5-5 5 5-5 5M7 7V3h14v18H7v-4"/></svg></button></div>
  </div>
  <div class="timeline">
-  <button id="play" aria-label="Play postcard" class="square"><svg><use id="playIcon" href="#i-play"/></svg></button>
+  <button id="play" aria-label="Play postcard" class="square"><svg aria-hidden="true"><use id="playIcon" href="#i-play"/></svg></button>
   <div class="track"><input type="range" id="frame" min="1" max="24" step="1" value="1" aria-label="Choose a frame"></div>
-  <output for="frame"><b id="current">01</b> / 24</output><span id="take">2 s · PNG</span>
+  <output for="frame" aria-live="off"><b id="current">01</b> / 24</output><span id="take">2 s · PNG</span>
  </div>
-</div>
+</section>
 <section id="walk" hidden>
+ <h1 class="sr">Walk through Lantern Quay</h1>
+ <span id="format">Saves in 16:9</span>
  <div id="quest"><div class="quest"><span id="lamps" aria-hidden="true"></span><span id="count"></span></div>
  <div id="bearing"><span id="needle">↑</span><span id="goal"></span></div></div>
- <button id="stick" aria-label="Drag to walk, or hold to move forward"><svg viewBox="0 0 100 100"><path d="M44 12l6-5 6 5M12 44l-5 6 5 6M44 88l6 5 6-5M88 44l5 6-5 6"/></svg><span id="knob"></span></button>
+ <button id="stick" aria-label="Walk forward. Hold or drag to move, activate to step."><svg aria-hidden="true" viewBox="0 0 100 100"><path d="M44 12l6-5 6 5M12 44l-5 6 5 6M44 88l6 5 6-5M88 44l5 6-5 6"/></svg><span id="knob"></span></button>
  <button id="run" aria-pressed="false">Sprint</button><div id="touchTip">Left stick to walk · Swipe to look</div>
  <div id="tips"><span><strong>WASD</strong> walk</span><span>Drag to look</span><span><strong>Shift</strong> sprint</span><span><strong>Esc</strong> picture</span></div>
 </section>
-<div role="status" id="announce" hidden></div>
-<dialog id="manual">
- <div class="infoTop"><div class="micro">Playable PNG · 01</div><button id="close" class="square" aria-label="Close help">✕</button></div>
- <h2>Send a walk.</h2>
-  <p>Walk close to each turquoise lantern to light it. Look over the water when all three are lit.</p>
- <p><strong>Desktop</strong> &nbsp;WASD to move, Shift to sprint, drag to look. The arrow keys also walk and turn.</p>
- <p><strong>Touch</strong> &nbsp;Move the left stick and drag the view with your other thumb.</p>
-  <p><strong>Save PNG</strong> captures the last two seconds of your walk. <strong>Picture</strong> returns to your starting clip. From there, save the whole clip or pick a frame and step inside.</p>
- <p>Send the original PNG and this player together. Open the PNG here to continue from any frame. Screenshots and recompressed copies lose the walk. All processing stays on this device.</p>
-  <p>Save any changes before starting a new walk.</p>
+<dialog id="manual" aria-labelledby="manualTitle">
+ <div class="infoTop"><div class="micro">Playable PNG · 01</div><button id="close" class="square" aria-label="Close help (✕)">✕</button></div>
+ <h2 id="manualTitle">Send a walk.</h2>
+ <p>Light three turquoise lanterns, then look out to sea.</p>
+ <p><strong>Desktop</strong> · WASD to walk, Shift to sprint. Drag to look or use the arrows and Page Up / Down.</p>
+ <p><strong>Touch</strong> · Hold the stick to walk forward. Drag it to steer and swipe the scene to look.</p>
+ <p><strong>Picture</strong> opens your starting clip. Choose Resume walk to return, or step into a different frame.</p>
+ <p id="unverified" hidden>Image frames unverified. Only walk data was checked.</p>
+ <p><strong>Save PNG</strong> keeps 24 views in two seconds. Send the unchanged file with the player link. Screenshots lose the walk.</p>
+  <label id="sizeChoice" for="size">New postcard
+   <select id="size" autocomplete="off">
+    <option value="640" selected>Full · 640 × 360</option>
+    <option value="480">Compact · 480 × 270</option>
+   </select>
+  </label>
   <div class="split"><button id="home">Market Lane</button><button id="pier">Pier Walk</button></div>
-  <button class="cta" id="resume" style="width:100%;margin-top:12px">Continue</button>
+  <button class="cta" id="resume">Continue</button>
 </dialog>
-<div id="work" hidden><div class="micro">Lantern Quay</div><h2 id="job">Opening the quay…</h2><progress id="progress" max="24"></progress></div>
-<div id="failure" hidden><h2>Lantern Quay</h2><p id="reason"></p><button id="retry">Try again</button></div>
-<noscript>Enable JavaScript and open this HTML in a browser to enter the picture.</noscript>
+</div>
+<div id="work" tabindex="-1" role="group" aria-label="Postcard progress" hidden><div class="micro">Lantern Quay</div><h2 id="job">Opening the quay…</h2><progress id="progress" aria-labelledby="job" max="24"></progress></div>
+<div id="failure" role="alert" hidden><h2>Lantern Quay</h2><p id="reason"></p><button id="retry">Try again</button></div>
+<div role="status" aria-atomic="true" id="announce"></div>
+</main>
 <script type="application/json" id="starts">{"market":[[-0.63,12.84,0.038,0.081,3,0],[-0.6004347826086956,12.685217391304347,0.035478260869565216,0.07878260869565218,3.0833333333333335,0],[-0.5708695652173913,12.530434782608696,0.03295652173913043,0.07656521739130435,3.1666666666666665,0],[-0.5413043478260869,12.375652173913043,0.03043478260869565,0.07434782608695653,3.25,0],[-0.5117391304347826,12.220869565217392,0.027913043478260867,0.0721304347826087,3.3333333333333335,0],[-0.48217391304347823,12.066086956521739,0.025391304347826084,0.06991304347826087,3.4166666666666665,0],[-0.4526086956521739,11.911304347826087,0.0228695652173913,0.06769565217391305,3.5,0],[-0.4230434782608695,11.756521739130434,0.020347826086956518,0.06547826086956522,3.5833333333333335,0],[-0.3934782608695652,11.601739130434783,0.017826086956521738,0.0632608695652174,3.6666666666666665,0],[-0.36391304347826087,11.44695652173913,0.015304347826086955,0.06104347826086957,3.75,0],[-0.3343478260869565,11.292173913043477,0.012782608695652172,0.05882608695652174,3.8333333333333335,0],[-0.30478260869565216,11.137391304347826,0.010260869565217389,0.05660869565217391,3.9166666666666665,0],[-0.2752173913043478,10.982608695652173,0.007739130434782606,0.05439130434782609,4,0],[-0.2456521739130435,10.827826086956522,0.0052173913043478265,0.052173913043478265,4.083333333333333,0],[-0.2160869565217391,10.673043478260869,0.0026956521739130365,0.04995652173913044,4.166666666666667,0],[-0.18652173913043474,10.518260869565218,0.00017391304347826042,0.04773913043478261,4.25,0],[-0.15695652173913044,10.363478260869565,-0.0023478260869565226,0.04552173913043479,4.333333333333333,0],[-0.12739130434782608,10.208695652173914,-0.004869565217391306,0.04330434782608696,4.416666666666667,0],[-0.09782608695652173,10.05391304347826,-0.007391304347826089,0.04108695652173913,4.5,0],[-0.06826086956521737,9.89913043478261,-0.009913043478260872,0.03886956521739131,4.583333333333333,0],[-0.03869565217391302,9.744347826086956,-0.012434782608695655,0.036652173913043484,4.666666666666667,0],[-0.009130434782608665,9.589565217391304,-0.014956521739130438,0.03443478260869566,4.75,0],[0.02043478260869569,9.434782608695652,-0.01747826086956522,0.03221739130434783,4.833333333333333,0],[0.050000000000000044,9.28,-0.020000000000000004,0.030000000000000006,4.916666666666667,0]],"pier":[[0.2128290437470874,-10.96507936796132,0,0.055,14.6666666666667,3],[0.2127035423000148,-11.20174600135204,0,0.062,14.750000000000034,3],[0.21257804085294218,-11.438412634742761,0,0.069,14.833333333333368,3],[0.21245253940586958,-11.675079268133482,0,0.076,14.916666666666702,3],[0.21232703795879698,-11.911745901524203,0,0.083,15.000000000000036,3],[0.21220153651172438,-12.148412534914923,0,0.09,15.08333333333337,3],[0.21207603506465178,-12.385079168305644,0,0.097,15.166666666666703,3],[0.21195053361757918,-12.621745801696365,0,0.10400000000000001,15.250000000000037,3],[0.21182503217050658,-12.858412435087086,0,0.111,15.333333333333371,3],[0.21169953072343398,-13.095079068477807,0,0.118,15.416666666666705,3],[0.21157402927636138,-13.331745701868527,0,0.125,15.500000000000039,3],[0.21144852782928877,-13.568412335259248,0,0.132,15.583333333333373,3],[0.21132302638221617,-13.805078968649969,0,0.139,15.666666666666707,3],[0.21119752493514357,-14.04174560204069,0,0.146,15.75000000000004,3],[0.21107202348807097,-14.27841223543141,0,0.153,15.833333333333375,7],[0.21094652204099837,-14.515078868822131,0,0.16,15.916666666666709,7],[0.21082102059392577,-14.751745502212852,0,0.167,16.000000000000043,7],[0.21069551914685317,-14.988412135603573,0,0.17400000000000002,16.083333333333375,7],[0.21057001769978057,-15.225078768994294,0,0.181,16.166666666666707,7],[0.2104445162527081,-15.461745402385015,0,0.188,16.25000000000004,7],[0.2103190148056355,-15.698412035775736,0,0.195,16.33333333333337,7],[0.21019351335856304,-15.935078669166456,0,0.20199999999999999,16.416666666666703,7],[0.21006801191149044,-16.171745302557184,0,0.209,16.500000000000036,7],[0.20994251046441798,-16.408411935947914,0,0.216,16.583333333333368,7]]}</script>
 <script>
 'use strict';
@@ -260,8 +373,7 @@ const Postcard = (() => {
     return right<0 ? [0,0,1,1] : [left,top,right-left+1,bottom-top+1];
   }
 
-  // Select PNG's Sub or Up predictor per row. All original RGBA channels
-  // survive, including antialiasing and transparent pixels.
+  // Pick Sub or Up per row. This player records opaque RGBA pixels.
   async function pack(rgba, width, x, y, w, h) {
     const stride = width*4, span = w*4, data = new Uint8Array((span+1)*h);
     const up = new Uint8Array(span);
@@ -311,7 +423,7 @@ const Postcard = (() => {
 
   // Only read our own bounded record. The PNG pixels are for image viewers.
   // CRC checks catch accidental damage. They do not authenticate a sender.
-  function read(b) {
+  function read(b, patches) {
     valid(b instanceof Uint8Array && b.length <= limit && signature.every((v,i) => b[i]===v));
     const view = new DataView(b.buffer,b.byteOffset,b.length);
     const num = i => view.getUint32(i);
@@ -339,6 +451,7 @@ const Postcard = (() => {
       let data=next(i ? 'fdAT' : 'IDAT',i ? 12 : 8, width*height*4+8192);
       if (i) { valid(num(data)===seq++); data+=4; }
       valid(b[data]===120 && (b[data+1]&32)===0 && view.getUint16(data)%31===0);
+      if(patches)patches.push([b.subarray(data,pos-4),4*w+1,h]);
     }
     const meta=next('tEXt',prefix.length+2,4096);
     const text = String.fromCharCode(...b.subarray(meta,pos-4));
@@ -418,13 +531,6 @@ function canStand(x,z){
   (Math.abs(x)<1.32&&z>=-17.18&&z< -3.99);
  return inBounds && !obstacles.some(([a,b,r])=>(a-x)**2+(b-z)**2<(r+.19)**2);
 }
-function opening(){
- return Array.from({length:24},(_,i)=>{
-  const f=i/23;
-  return [-.63+f*.68,12.84-3.56*f,.038-.058*f,.081-.051*f,3+i/12,0];
- });
-}
-
 // The light is centered 13 m above the scene origin.
 function makeBeacon(g,x,z){
   const tau=2*Math.PI, ivory='#f7e7cb', chalk='#fff3df', red='#de493f',
@@ -879,7 +985,7 @@ function buildTown(g){
  for(let j=0;j<8;j++){const a=j*TAU/8;A(0,.019,9,a,()=>{T([0,0,.22],[-.116,0,.15],[0,0,j%2?.57:.92],flame,.4);T([0,0,.22],[.116,0,.15],[0,0,j%2?.57:.92],gold,.2)})}
  // Docks, pilings and hand-wound rope.
  B(0,-.46,-1.52,30,.77,5.88,'#4d3544');
- for(let i=0;i<16;i++)for(let j=0;j<6;j++)B((j-2.5)*5,-.045,1.2-i*.36,4.98,.085,.347,pick(['#825752','#80565a','#745561','#94675c']));
+ for(let i=0;i<16;i++)for(let j=0;j<6;j++)B((j-2.5)*5,-.045,1.2-i*.36,5,.085,.347,pick(['#825752','#80565a','#745561','#94675c']));
  for(let i=0;i<40;i++)B(0,-.05,-4.48-.333*i,3.55,.095,.321,pick(['#845957','#915f54','#996955','#855959']));
  for(const s of [-1,1]){
   B(s*1.56,-.22,-11,.24,.32,13.44,timber);
@@ -943,6 +1049,7 @@ function buildTown(g){
 }
 
 // Raw WebGL 2. The player deliberately has no network dependencies.
+function buildRenderer(){render=createHarbor(canvas);}
 function createHarbor(canvas){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
  if(!gl)throw Error('This browser needs WebGL 2. Open this file in a current browser with hardware acceleration enabled.');
@@ -971,10 +1078,10 @@ function createHarbor(canvas){
   const p=gl.createProgram();
   for(const [k,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){
    let a=gl.createShader(k);gl.shaderSource(a,common+s);gl.compileShader(a);
-   if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));
+   if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error('This graphics driver could not build the harbor. Reload, or try another browser.');
    gl.attachShader(p,a);gl.deleteShader(a)
   }
-  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('This graphics driver could not build the harbor. Reload, or try another browser.');
   const out={p};for(const k of 'eye R U F lens px t mir shift mask lake'.split(' '))out[k]=gl.getUniformLocation(p,k);
   return out;
  }
@@ -1115,7 +1222,7 @@ function createHarbor(canvas){
  const fleet=[[5.25,-11.1,-.82,0],[-6.3,-9,.88,1],[-10.3,-17,1.16,0],[8.8,-22,.42,1]].map(([x,z,a,k])=>object(g=>makeBoat(g,x,z,a,k)));
  const effects=buffer([],true),stars=buffer([],true,true),rand=seeded(6363),dust=Array.from({length:123},()=>[rand()*14-7,rand()*4.3+.21,rand()*38-16,rand()*TAU]);
  function effectsAt(time,mask){
-  const g=mesh(),points=land.lights.slice(),{tube:C,glow:G,beam:L}=g;
+  const g=mesh(),points=land.lights.slice(),{tube:C,glow:G}=g;
   fleet.forEach((boat,i)=>{
    let y=sin(time*1.33+i*1.57)*.063;boat.y=y;
    for(let j=0;j<boat.lights.length;j+=7){let [x,h,z,r,a,b,c]=boat.lights.slice(j,j+7);points.push(x,h+y,z,r,a,b,c)}
@@ -1166,7 +1273,7 @@ function createHarbor(canvas){
   gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
   bind(sparks,w,h,m);paint(stars,gl.POINTS);gl.depthMask(true);gl.disable(gl.BLEND);
  }
- return function render(v){
+ function render(v){
   const [x,z,yaw,pitch,time,bits]=v,w=canvas.width,h=canvas.height;
   eye=[x,1.64,z];t=time;F=[sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch)];
   R=[cos(yaw),0,sin(yaw)];U=cross(R,F);
@@ -1185,13 +1292,15 @@ function createHarbor(canvas){
   gl.bindTexture(gl.TEXTURE_2D,null);pass(rw,rh,-1);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);pass(w,h,1);
  }
+ render.lost=()=>gl.isContextLost();
+ return render;
 }
 
 const $=id=>document.getElementById(id),canvas=$('scene');
 const wrap=a=>Math.atan2(sin(a),cos(a));
 function step(v,dt,sx,fw,turn,sprinting){
  let [x,z,yaw,pitch,t,mask]=v;
- yaw=wrap(yaw+turn*1.78*dt);
+ if(turn)yaw=wrap(yaw+turn*1.78*dt);
  let d=dt*(sprinting?5.15:2.84)/Math.max(1,Math.hypot(sx,fw));
  // Small axis-separated steps keep the camera sliding along the wharf.
  const steps=Math.max(1,Math.ceil(d/.058));
@@ -1205,10 +1314,34 @@ function step(v,dt,sx,fw,turn,sprinting){
  }
  return [x,z,yaw,pitch,(t+dt)%9999,mask];
 }
-function readCard(bytes){
- const card=Postcard.read(bytes);
+function readCard(bytes,patches){
+ const card=Postcard.read(bytes,patches);
  if(!card.states.every(([x,z,,, ,m])=>canStand(x,z)&&Number.isInteger(m)))throw Error('This picture contains a position outside the quay.');
  return card.states;
+}
+// Read one bounded patch at a time. Check scanline lengths and filter bytes.
+// These checks cannot establish that the view agrees with the walk.
+async function checkPixels(patches){
+ if(typeof DecompressionStream==='undefined')return false;
+ for(const [stream,row,height] of patches){
+  if(stopped)throw Error('Playback stopped.');
+  const reader=new Blob([stream]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  let total=0,complete=false;
+  try{
+   while(true){
+    const {value,done}=await reader.read();
+    if(done){complete=true;break}
+    if(stopped||total+value.length>row*height)throw Error();
+    for(let i=(row-total%row)%row;i<value.length;i+=row)if(value[i]>4)throw Error();
+    total+=value.length;
+   }
+   if(total!==row*height)throw Error();
+  }catch{
+   if(!complete)await reader.cancel().catch(()=>{});
+   throw Error('This PNG has unreadable image frames. Choose the original file.');
+  }finally{reader.releaseLock()}
+ }
+ return true;
 }
 // Both paths carry only their 24 rows of camera and lantern data in this page.
 // The original animated files are separate, requested only on explicit download.
@@ -1218,25 +1351,68 @@ const places={
  pier:{frames:starts.pier,frame:10,file:'Pier-Walk.png',label:'Pier Walk'}
 };
 let place=new URLSearchParams(location.search).get('walk')==='pier'?'pier':'market';
-function startWalk(name){
+function changeRoute(name){
+ if(!window.history)return;
+ const url=new URL(location.href);
+ if(name)url.searchParams.set('walk',name);else url.searchParams.delete('walk');
+ try{history.replaceState(history.state,'',url)}catch{}
+}
+function startWalk(name,initial=false){
+ if(stopped||busy||(!initial&&(!manual.open||!allowReplace())))return;
+ if(manual.open)manual.close();
  place=name;
  const site=places[name];
+ forget();fileName=site.file;pixelsOK=true;
  showPicture(site.frames,site.file,site.frame-1);
  document.title='Lantern Quay · '+site.label;
+ if(!initial)changeRoute(name);
  enter();
 }
-let frames,sourcePNG,active,render;
+let frames,sourcePNG,active,render,fileName,pixelsOK=true;
 let cur=0,live=false,busy=false,playing=false,clock=0,last=0,dirty=true,quality=1;
 let log=[],sampleClock=0,noticeID,joy=null,look=null,boost=false,stopped=false;
+let draft=null,moved=false,previousFocus=null;
+let recover=null,restored=false,inFlight=false,queued=false;
+let nudge=0;
 const manual=$('manual'),held=new Set();
 const two=x=>String(x).padStart(2,'0');
+function warn(e){e.preventDefault();e.returnValue=true}
+function protect(){
+ if(moved)return;
+ moved=true;window.addEventListener('beforeunload',warn);
+}
+function forget(){
+ if(moved)window.removeEventListener('beforeunload',warn);
+ moved=false;draft=null;$('restore').hidden=true;
+}
+function allowReplace(){
+ if(!moved)return true;
+ const ok=window.confirm('Replace your unsaved walk? Cancel to keep it.');
+ last=performance.now();release();
+ if(!ok)say('Your unsaved walk was kept.');
+ return ok;
+}
 function say(msg,ms=2750){
- clearTimeout(noticeID);$('announce').textContent=msg;$('announce').hidden=!msg;
- if(msg)noticeID=setTimeout(()=>{$('announce').hidden=true},ms);
+ clearTimeout(noticeID);$('announce').textContent=msg;
+ if(msg)noticeID=setTimeout(()=>{$('announce').textContent=''},ms);
 }
 function setJob(msg){
  busy=!!msg;$('work').hidden=!busy;
- if(busy){$('job').textContent=msg;$('progress').removeAttribute('value');release();play(false)}
+ if(busy){
+  inFlight=true;previousFocus=document.activeElement;release();play(false);say('');
+  $('job').textContent=msg;$('progress').removeAttribute('value');
+  $('work').focus({preventScroll:true});
+ }
+ $('player').inert=busy||stopped;
+ if(!busy&&!stopped){
+  const target=live?(previousFocus&&previousFocus!==document.body?previousFocus:canvas):$(draft?'restore':'enter');
+  target.focus({preventScroll:true});previousFocus=null;
+ }
+}
+function finishJob(){
+ inFlight=false;
+ if(stopped){recoverGraphics();return}
+ setJob('');resize();dirty=true;last=performance.now();
 }
 function play(yes){
  playing=yes;clock=0;
@@ -1248,25 +1424,41 @@ function select(i){
  $('frame').value=cur+1;$('current').textContent=two(cur+1);dirty=true;
 }
 function release(){
- held.clear();joy=look=null;$('knob').style.transform='';
+ held.clear();nudge=0;joy=look=null;$('knob').style.transform='';
 }
 function showPicture(card,src,idx=23){
  release();play(false);frames=card;sourcePNG=src;live=false;log=[];
  document.body.classList.remove('live');
  $('walk').hidden=$('back').hidden=true;$('hero').hidden=false;
- $('save').title='Download this 24-frame PNG';select(idx);say('');
+ $('save').title='Keep this 24-frame PNG';
+ $('unverified').hidden=pixelsOK;
+ $('subtitle').textContent=pixelsOK?'Pick a frame. Walk into the picture.':'Image unverified. Only walk data was checked.';select(idx);say('');
+ $('restore').hidden=!draft;
+ if(!busy)$(draft?'restore':'enter').focus({preventScroll:true});
 }
-function enter(){
+function enter(resume=false){
  if(busy||live||manual.open||stopped)return;
- play(false);release();live=true;active=frames[cur].slice();last=performance.now();
- log=[active.slice()];sampleClock=0;dirty=true;
+ const saved=resume===true?draft:null;
+ if(!saved&&draft&&!allowReplace())return;
+ if(!saved)forget();
+ play(false);release();live=true;last=performance.now();
+ if(saved){
+  ({active,log,sampleClock,cur}=saved);draft=null;
+ }else{
+  active=frames[cur].slice();log=[active.slice()];sampleClock=0;
+ }
+ dirty=true;
  document.body.classList.add('live');
  $('walk').hidden=$('back').hidden=false;$('hero').hidden=true;
- $('save').title='Save the last two seconds as a playable PNG';
- updateGoal();say(active[5]===7?'All three lanterns are lit. Look over the water.':active[5]===3?'Walk up to the last lantern.':'Walk up to the turquoise lanterns.',2400);
+ $('save').title='Save 24 views as a two-second 16:9 PNG';
+ canvas.focus({preventScroll:true});updateGoal();
+ say(saved?'Walk resumed.':active[5]===7?'All three lanterns are lit. Look over the water.':active[5]===3?'Walk up to the last lantern.':'Walk up to the turquoise lanterns.',2400);
 }
 function back(){
- if(!busy&&live){showPicture(frames,sourcePNG,cur);say('Back at frame '+(cur+1)+'.')}
+ if(stopped||busy||!live||manual.open)return;
+ draft=moved?{active,log,sampleClock,cur}:null;
+ showPicture(frames,sourcePNG,cur);
+ say(draft?'Resume walk to pick up where you left off.':'Back at frame '+(cur+1)+'.');
 }
 function updateGoal(){
  const [x,z,yaw,,,bits]=active;
@@ -1289,43 +1481,69 @@ function resize(){
 }
 function advance(dt){
  let key=k=>held.has(k)?1:0;
- const old=active[5];
+ const before=active,old=active[5];
  active=step(active,dt,clamp(key('KeyD')-key('KeyA')+(joy?joy.x:0),-1,1),
-  clamp(key('KeyW')+key('ArrowUp')-key('KeyS')-key('ArrowDown')+(joy?joy.y:0),-1,1),
+  clamp(key('KeyW')+key('ArrowUp')+key('Stick')+(nudge>0?1:0)-key('KeyS')-key('ArrowDown')+(joy?joy.y:0),-1,1),
   key('ArrowRight')-key('ArrowLeft'),boost||key('ShiftLeft')||key('ShiftRight'));
+ nudge=Math.max(0,nudge-dt);
+ const pitch=key('PageUp')-key('PageDown');
+ if(pitch)active[3]=clamp(active[3]+pitch*dt*1.1,-1.26,1.26);
+ if(!moved&&active.some((v,i)=>i!==4&&Math.abs(v-before[i])>1e-9))protect();
  sampleClock+=dt;
- if(sampleClock>=1/12){
-  sampleClock-=1/12;log.push(active.slice());if(log.length>24)log.shift();updateGoal()
+ if(sampleClock>=1/12-1e-9){
+  sampleClock=Math.max(0,sampleClock-1/12);log.push(active.slice());if(log.length>24)log.shift();updateGoal()
  }
  if(old!==active[5]){
   updateGoal();say(active[5]===7?'All three lit. Watch the sky over the harbor.':'Lantern lit · follow the arrow',2400);
  }
  dirty=true;
 }
-let slow=0;
+let slow=0,fast=0;
+function tune(elapsed){
+ if(elapsed>.058){
+  fast=0;
+  if(++slow>=10){slow=0;quality=Math.max(.55,quality*.78);resize()}
+ }else{
+  slow=Math.max(0,slow-1);
+  if(elapsed>0&&elapsed<.036&&quality<1){
+   fast+=elapsed;
+   if(fast>=3){fast=0;quality=Math.min(1,quality+.12);resize()}
+  }else fast=0;
+ }
+}
+function schedule(){
+ if(!queued){queued=true;requestAnimationFrame(tick)}
+}
 function tick(now){
+ queued=false;
  if(stopped)return;
- requestAnimationFrame(tick);
- const elapsed=(now-last)/1000,dt=clamp(elapsed,0,.09);last=now;
+ schedule();
+ const elapsed=Math.max(0,(now-last)/1000);last=now;
  if(busy||document.hidden)return;
  if(!manual.open){
-  if(live)advance(dt);
-  else if(playing){
-    clock+=dt*12;
-    if(clock>=1){const i=cur+Math.floor(clock);clock%=1;select(i);if(i>=23)play(false)}
+  // Pause lengthy stalls. Sample exactly at 12 Hz even on a slow display.
+  let dt=Math.min(elapsed,.5);
+  if(live){
+   while(dt>1e-9){
+    const slice=Math.min(dt,1/12-sampleClock);
+    advance(slice);dt-=slice;
+   }
+  }else if(playing){
+   clock+=dt*12;
+   if(clock>=1){const i=cur+Math.floor(clock);clock%=1;select(i);if(i>=23)play(false)}
   }
  }
  if(dirty){
-  if((live||playing)&&elapsed>.058){if(++slow>9&&quality>.55){quality=Math.max(.55,quality*.78);resize();slow=0}}
-  else slow=Math.max(0,slow-1);
-  render(active);dirty=false;
+  if((live||playing)&&!manual.open)tune(elapsed);
+  try{render(active);dirty=false}catch(e){fail(render.lost?.()?'The graphics context was lost.':e.message)}
  }
 }
 function recording(){
- // Always finish on the exact view selected by the person saving the picture.
- const end=active.slice(),rows=log.slice(-23).map(p=>p.slice());
+ // Keep a full 24 samples when the latest observation already has this time.
+ const end=active.slice(),rows=log.slice(-24).map(p=>p.slice());
  if(rows.length&&rows[rows.length-1][4]===end[4])rows.pop();
  rows.push(end);
+ if(rows.length>24)rows.shift();
  while(rows.length<24)rows.unshift(rows[0].slice());
  return rows;
 }
@@ -1335,78 +1553,129 @@ function download(source,name){
  a.href=url;a.download=original?source:name;document.body.appendChild(a);a.click();a.remove();
  if(!original)setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
+function requireGraphics(){
+ if(!stopped&&render.lost?.())fail('Graphics interrupted. No file was saved.');
+ if(stopped)throw Error('Playback stopped.');
+}
 async function save(){
- if(busy||stopped)return;
+ if(busy||stopped||manual.open)return;
  if(!live){
-  play(false);download(sourcePNG,'Lantern-Quay-walk.png');say('Use the original PNG with this player.');return;
+  play(false);
+  const builtIn=typeof sourcePNG==='string';
+  if(builtIn&&location.protocol==='file:'){
+   say('Already on this device. Look in docs/cards/'+sourcePNG,5700);return;
+  }
+  download(sourcePNG,fileName);
+  say(builtIn?'Open the original PNG in this player.':pixelsOK?'Use the unchanged PNG to reopen this walk.':'Only the walk data was checked. Image frames are unverified.');return;
  }
  const rows=recording();
  setJob('Saving your walk…');
  try{
   if(typeof CompressionStream==='undefined')throw Error('Saving needs a newer browser with CompressionStream support.');
-  const width=640,height=360;
+  const width=$('size').value==='480'?480:640,height=width*9/16;
   const temp=document.createElement('canvas');temp.width=width;temp.height=height;
   const ctx=temp.getContext('2d',{willReadFrequently:true,alpha:false});
+  if(!ctx)throw Error('The browser could not prepare a picture. Your walk is still here.');
   canvas.width=width;canvas.height=height;
   const data=await Postcard.encode(rows,i=>{
-    render(rows[i]);ctx.drawImage(canvas,0,0);
-    return ctx.getImageData(0,0,width,height).data;
+    requireGraphics();render(rows[i]);ctx.drawImage(canvas,0,0);requireGraphics();
+    const px=ctx.getImageData(0,0,width,height).data;
+    for(let j=3;j<px.length;j+=4)if(px[j]!==255)throw Error('This browser hides canvas pixels. Allow canvas access for this page, then save again.');
+    return px;
    },{width,height,onprogress:async n=>{
-    $('progress').value=n;$('job').textContent='Saving frame '+n+' of 24';
+    requireGraphics();$('progress').value=n;$('job').textContent='Saving frame '+n+' of 24';
     await new Promise(resolve=>setTimeout(resolve,4))
    }});
-  const check=readCard(new Uint8Array(await data.arrayBuffer()));
-  if(JSON.stringify(check)!==JSON.stringify(rows))throw Error('The picture failed its position check. Please try again.');
-  download(data,'Lantern-Quay-walk.png');showPicture(check,data);
+  let check;
+  try{check=readCard(new Uint8Array(await data.arrayBuffer()))}catch{throw Error('The picture failed its check. Your walk is still here. Please try again.')}
+  if(JSON.stringify(check)!==JSON.stringify(rows))throw Error('The picture failed its position check. Your walk is still here. Please try again.');
+  requireGraphics();
+  const name=width===480?'Lantern-Quay-compact.png':'Lantern-Quay-walk.png';
+  download(data,name);forget();fileName=name;place=null;pixelsOK=true;
+  document.title='Lantern Quay · Your walk';changeRoute(null);
+  showPicture(check,data);
   say('Your walk is ready. Play it or step back in.',3900)
- }catch(e){say(e.message||'Export unavailable in this browser.',6000)}
- finally{setJob('');resize();dirty=true;last=performance.now()}
+ }catch(e){if(!stopped)say(e.message||'Export unavailable in this browser.',6000)}
+ finally{finishJob()}
 }
 async function openFile(file){
- if(!file||busy||stopped)return;
+ if(!file||busy||stopped||manual.open)return;
  setJob('Reading picture…');
  try{
   if(file.size>Postcard.limit)throw Error('This picture exceeds the 32 MiB limit.');
-  const bytes=new Uint8Array(await file.arrayBuffer()),card=readCard(bytes);
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  if(stopped)return;
+  const patches=[],card=readCard(bytes,patches);
+  const ok=await checkPixels(patches);
+  if(stopped||!allowReplace())return;
+  forget();place=null;pixelsOK=ok;
+  fileName=file.name&&/\.png$/i.test(file.name)?file.name:'Lantern-Quay-walk.png';
+  document.title='Lantern Quay · Opened postcard';changeRoute(null);
   showPicture(card,new Blob([bytes],{type:'image/png'}));
-  say('24 frames opened. Step inside or pick another moment.');
- }catch(e){say(e.message||'Choose a Lantern Quay PNG.',4600)}
- finally{setJob('');last=performance.now()}
+  say(ok?'24 frames opened. Step inside or pick another moment.':'Walk loaded. This browser could not check image frames.',4400);
+ }catch(e){if(!stopped)say(e.message||'Choose a Lantern Quay PNG.',4600)}
+ finally{finishJob()}
 }
-$('play').onclick=()=>{if(!playing&&cur===23)select(0);play(!playing)};
-$('frame').oninput=e=>{play(false);select(Number(e.target.value)-1)};
-$('enter').onclick=enter;$('back').onclick=back;$('save').onclick=save;
-$('open').onclick=()=>{release();play(false);$('input').click()};
+const blocked=()=>busy||stopped;
+window.addEventListener('pageshow',()=>$('size').onchange());
+$('size').onchange=()=>{
+ $('format').textContent=$('size').value==='480'?'Compact · 16:9':'Saves in 16:9';
+};
+$('play').onclick=()=>{if(blocked()||live)return;if(!playing&&cur===23)select(0);play(!playing)};
+$('frame').oninput=e=>{if(blocked()||live)return;play(false);select(Number(e.target.value)-1)};
+$('enter').onclick=()=>enter();$('restore').onclick=()=>enter(true);$('back').onclick=back;$('save').onclick=save;
+$('open').onclick=()=>{if(blocked())return;release();play(false);$('input').click()};
 $('input').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
-$('help').onclick=()=>{release();play(false);manual.showModal()};
+$('help').onclick=()=>{if(blocked())return;release();play(false);manual.showModal()};
 $('close').onclick=$('resume').onclick=()=>manual.close();
-$('home').onclick=()=>{manual.close();startWalk('market')};
-$('pier').onclick=()=>{manual.close();startWalk('pier')};
-$('retry').onclick=()=>location.reload();
-$('run').onclick=()=>{boost=!boost;$('run').setAttribute('aria-pressed',String(boost))};
-document.ondragover=e=>{e.preventDefault();if(!busy&&!manual.open)document.body.classList.add('drop')};
+$('home').onclick=()=>startWalk('market');
+$('pier').onclick=()=>startWalk('pier');
+$('retry').onclick=()=>{if(!moved||allowReplace())location.reload()};
+$('run').onclick=()=>{if(blocked()||!live)return;boost=!boost;$('run').setAttribute('aria-pressed',String(boost))};
+for(const id of ['run','save','back','help']){
+ const b=$(id);
+ let lastTouch=-1,when=-1000;
+ b.addEventListener('click',e=>{
+  if(e.isTrusted&&e.pointerType==='touch'&&e.pointerId===lastTouch&&performance.now()-when<400)e.stopImmediatePropagation();
+ },true);
+ b.addEventListener('pointerup',e=>{
+  if(e.pointerType!=='touch'||e.isPrimary)return;
+  const r=b.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+  lastTouch=e.pointerId;when=performance.now();b.click();
+ });
+}
+document.ondragover=e=>{e.preventDefault();if(!blocked()&&!manual.open)document.body.classList.add('drop')};
 document.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drop')};
-document.ondrop=e=>{e.preventDefault();document.body.classList.remove('drop');if(!manual.open)openFile(e.dataTransfer.files[0])};
+document.ondrop=e=>{e.preventDefault();document.body.classList.remove('drop');if(!blocked()&&!manual.open)openFile(e.dataTransfer.files[0])};
 document.addEventListener('keydown',e=>{
  if(busy||manual.open||stopped||e.metaKey||e.ctrlKey||e.altKey)return;
- if(e.code==='Escape'){back();return}
- if(!live&&e.target===$('frame')&&e.code.startsWith('Arrow'))return;
- if(!live&&e.code==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();enter();return}
- if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code))return;
- if(!live&&e.code.startsWith('Shift'))return;
- e.preventDefault();if(!live)enter();held.add(e.code);
+ if(e.code==='Escape'){if(!e.repeat)back();return}
+ if(live&&e.target===$('stick')&&(e.code==='Space'||e.code==='Enter')){
+  e.preventDefault();held.add('Stick');return;
+ }
+ if(!live&&(e.target===$('frame')||e.target.tagName==='BUTTON'))return;
+ if(!live&&e.code==='Enter'&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();enter();return}
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','PageUp','PageDown'].includes(e.code))return;
+ if(!live&&(e.code.startsWith('Shift')||e.repeat))return;
+ e.preventDefault();if(!live)enter();if(live)held.add(e.code);
 });
-document.addEventListener('keyup',e=>held.delete(e.code));
+document.addEventListener('keyup',e=>{
+ if(e.code==='Space'||e.code==='Enter')held.delete('Stick');
+ held.delete(e.code);
+});
 window.addEventListener('blur',release);
 document.addEventListener('visibilitychange',()=>{release();last=performance.now()});
 window.addEventListener('resize',()=>{if(!busy)resize()});
 canvas.onpointerdown=e=>{
  if(busy||look||manual.open||e.button!==0||stopped)return;
- if(!live)enter();
+ if(!live)return;
  canvas.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY};
 };
+canvas.onclick=()=>{if(!live)enter()};
 canvas.onpointermove=e=>{
  if(!live||!look||e.pointerId!==look.id)return;
+ if(e.clientX!==look.x||e.clientY!==look.y)protect();
  const sensitivity=clamp(2.4/Math.min(innerWidth,innerHeight),.0023,.0055);
  active[2]=wrap(active[2]+(e.clientX-look.x)*sensitivity);
  active[3]=clamp(active[3]-(e.clientY-look.y)*sensitivity,-1.26,1.26);
@@ -1417,27 +1686,65 @@ const stick=$('stick');
 function tilt(e){
  if(!joy||e.pointerId!==joy.id)return;
  const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=r.top+r.height/2-e.clientY;
+ if(joy.hold&&Math.hypot(x,y)<12)return;
+ joy.hold=false;
  const scale=Math.max(32,Math.hypot(x,y));
  joy.x=x/scale;joy.y=y/scale;
  $('knob').style.transform='translate('+joy.x*28+'px,'+(-joy.y*28)+'px)'
 }
+stick.onblur=()=>held.delete('Stick');
+// Assistive activation takes a single step. Holding the keyboard or stick is continuous.
+stick.onclick=e=>{if(!e.detail&&live&&!joy&&!blocked()&&!manual.open)nudge=.18};
 stick.onpointerdown=e=>{
- if(!live||joy)return;
+ if(!live||joy||e.button||blocked()||manual.open)return;
  stick.setPointerCapture(e.pointerId);joy={id:e.pointerId,x:0,y:0};tilt(e);
- if(Math.hypot(joy.x,joy.y)<.35){joy.y=.83;$('knob').style.transform='translateY(-23px)'}
+ if(Math.hypot(joy.x,joy.y)<.35){joy.y=.83;joy.hold=true;$('knob').style.transform='translateY(-23px)'}
 };
 stick.onpointermove=tilt;
 stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(joy&&joy.id===e.pointerId){joy=null;$('knob').style.transform=''}};
 function fail(reason){
- stopped=true;release();setJob('');$('reason').textContent=reason;$('failure').hidden=false;
- $('fallback').src='previews/'+place+'.jpg';$('fallback').alt=places[place].label+' at night';
- $('fallback').hidden=false;canvas.hidden=true;
+ if(stopped)return;
+ if(render&&active&&render.lost?.())recover??={live};
+ stopped=true;live=false;release();play(false);say('');
+ if(manual.open)manual.close();
+ document.body.classList.remove('live','drop');setJob('');
+ for(const id of ['walk','back','hero','player'])$(id).hidden=true;
+ for(const id of ['open','save','help','input'])$(id).disabled=true;
+ $('reason').textContent=reason+(recover?' Waiting for graphics. Retrying reloads the page.':'');$('failure').hidden=false;
+ // A local card can belong to either route. Never substitute a different view.
+ if(place){
+  $('fallback').src='previews/'+place+'.jpg';$('fallback').alt=places[place].label+' at night';
+  $('fallback').hidden=false;
+ }
+ canvas.hidden=true;$('retry').focus({preventScroll:true});
 }
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('The graphics context was lost. Reload the player and reopen your saved PNG.')});
+// Restore GPU objects only after a pending export or file read has unwound.
+function recoverGraphics(){
+ if(!restored||!recover||inFlight)return;
+ try{
+  buildRenderer();resize();render(active);
+  if(render.lost())return;
+ }catch{return}
+ live=recover.live;recover=null;stopped=restored=false;
+ $('failure').hidden=$('fallback').hidden=true;
+ canvas.hidden=$('player').hidden=$('player').inert=false;
+ for(const id of ['open','save','help','input'])$(id).disabled=false;
+ $('hero').hidden=live;$('walk').hidden=$('back').hidden=!live;
+ if(live)document.body.classList.add('live');
+ (live?canvas:$(draft?'restore':'enter')).focus({preventScroll:true});
+ last=performance.now();dirty=true;schedule();
+ say('Graphics restored. If you were saving or opening a file, try again.',5200);
+}
+canvas.addEventListener('webglcontextrestored',()=>{restored=true;recoverGraphics()});
+canvas.addEventListener('webglcontextlost',e=>{
+ e.preventDefault();restored=false;
+ if(active)recover??={live};
+ fail(busy?'Graphics interrupted. The operation stopped.':'The graphics context was lost.');
+});
 try{
- resize();render=createHarbor(canvas);startWalk(place);
+ resize();buildRenderer();startWalk(place,true);
  render(active);dirty=false;
- last=performance.now();requestAnimationFrame(tick);
+ last=performance.now();schedule();
 }catch(e){fail(e.message||'Open the player with WebGL 2 enabled.')}
 
 
