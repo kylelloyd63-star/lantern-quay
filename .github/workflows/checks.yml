@@ -1,0 +1,52 @@
+name: Lantern Quay checks
+on:
+  pull_request:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  player:
+    name: Offline verifier on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20.15.0', '22.2.0', '24.x']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: node verify.mjs
+
+  chromium:
+    name: ${{ matrix.check }} in Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [browser, accessibility]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+      - name: Prepare disposable browser test dependencies
+        run: |
+          npm install --ignore-scripts --no-save --no-package-lock --no-audit --no-fund playwright@1.62.1 axe-core@4.14.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise the checked-out player
+        env:
+          QUAY_SOFTWARE: '1'
+        run: node tests/${{ matrix.check }}.mjs
