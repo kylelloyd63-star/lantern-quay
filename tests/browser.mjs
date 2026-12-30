@@ -159,6 +159,35 @@ async function run(){
       await p.context().close();ok(route+' original, offline stay, HTTPS byte match, route, identity and focus');
     }
     for(const base of [file,https]){
+      const p=await open(base,'?walk=pier',{hasTouch:true});
+      const dialogs=[];
+      p.on('dialog',d=>{dialogs.push(d.message());return d.dismiss()});
+      const cdp=await p.context().newCDPSession(p);
+      const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+      // Neither mouse nor touch release may undo an Escape pressed during a look.
+      for(const touch of [false,true]){
+        if(touch)await send('touchStart',[{x:400,y:240,id:1}]);
+        else{await p.mouse.move(400,240);await p.mouse.down()}
+        await p.keyboard.press('Escape');
+        if(touch)await send('touchEnd',[]);
+        else await p.mouse.up();
+        assert.equal(await focus(p),'enter');
+        assert(await p.locator('#hero').isVisible());
+        if(touch)await p.touchscreen.tap(400,240);
+        else await p.mouse.click(400,240);
+        await p.waitForSelector('#back');assert.equal(await focus(p),'scene');
+      }
+      await p.mouse.move(400,240);await p.mouse.down();await p.mouse.move(440,260);
+      await p.keyboard.press('Escape');await p.mouse.up();
+      assert.deepEqual(dialogs,[]);assert.equal(await focus(p),'restore');
+      // A real new click still asks about the draft. An assistive click works too.
+      await p.mouse.click(400,240);assert.equal(dialogs.length,1);
+      assert(await p.locator('#restore').isVisible());
+      await p.evaluate(()=>document.querySelector('#scene').click());
+      assert.equal(dialogs.length,2);await click(p,'restore');assert.equal(await focus(p),'scene');
+      await p.context().close();ok((base===file?'file':'HTTPS')+' Escape during a press or drag keeps Picture and the draft');
+    }
+    for(const base of [file,https]){
       const p=await open(base,'?walk=pier');
       await p.keyboard.down('ArrowRight');await p.waitForFunction(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})));await p.keyboard.up('ArrowRight');
       await p.keyboard.down('PageUp');
@@ -327,12 +356,25 @@ async function run(){
         return {x:x+width/2,y:y+height/2,id:n};
       };
       const stick=await at('stick',1),sprint=await at('run',2);
+      await p.evaluate(()=>{
+        window.taps=[];
+        for(const id of ['run','save','help','back']){
+          document.getElementById(id).addEventListener('click',()=>window.taps.push(id),true);
+        }
+      });
+      for(const id of ['run','save','help','back']){
+        const key=await at(id,2),away={id:2,x:160,y:200};
+        await send('touchStart',[stick]);await send('touchStart',[stick,key]);
+        await send('touchMove',[stick,away]);await send('touchEnd',[away]);await send('touchEnd',[]);
+        assert.deepEqual(await p.evaluate(()=>window.taps),[],'Dragging off '+id+' must cancel the tap');
+      }
       await send('touchStart',[stick]);
       await send('touchMove',[{...stick,x:stick.x+3}]);
       await send('touchStart',[stick,sprint]);await send('touchEnd',[sprint]);
       await p.waitForFunction(()=>document.getElementById('run').getAttribute('aria-pressed')==='true');
       await p.waitForFunction(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})));
-      await send('touchEnd',[]);await p.tap('#back');await p.waitForSelector('#restore');
+      await send('touchEnd',[]);assert.deepEqual(await p.evaluate(()=>window.taps),['run']);
+      await p.tap('#back');await p.waitForSelector('#restore');
       for(const [width,height] of [[320,480],[360,400],[390,540],[480,320],[568,320],[320,180]]){
         await p.setViewportSize({width,height});
         assert(await p.evaluate(()=>{

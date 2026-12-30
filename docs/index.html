@@ -42,7 +42,7 @@ SOFTWARE.
 <meta property="og:image:alt" content="Lanterns and flags over Market Lane at dusk, facing the harbor lighthouse">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f1110">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'sha256-Qeuz/wt2e3Fn3X9IVM0e5HPM6wLZfDr6VB4GNmg8fkY='; script-src 'sha256-TCHj6wXG9jvo3pMYFsNWB1L2C+JryhqRlyoNzr3lkPY='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'sha256-Qeuz/wt2e3Fn3X9IVM0e5HPM6wLZfDr6VB4GNmg8fkY='; script-src 'sha256-LClAk2oAdLo+EEMM5jzxh3FZKQ9CmlMPJ1pq/unnSHA='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%230d2230%27/%3E%3Cpath d=%27M20 4 32 25Q20 42 8 25ZM20 13 12 26 20 21 28 26Z%27 fill=%27%2391f6d3%27 fill-rule=%27evenodd%27/%3E%3C/svg%3E">
 <title>Lantern Quay · A playable PNG by Dripstatic Studios</title>
 <style>
@@ -307,8 +307,7 @@ body:has(>noscript p)>:not(noscript){display:none!important}
 <script>
 'use strict';
 (()=>{
-// A two-second harbor postcard. The player restores six numbers per frame.
-// No app source, assets, input events, or account data go in the state record.
+// Each postcard stores six numbers per frame, no code or inputs.
 const Postcard = (() => {
   'use strict';
   const limit = 32 * 1024 * 1024;
@@ -1319,8 +1318,7 @@ function readCard(bytes,patches){
  if(!card.states.every(([x,z,,, ,m])=>canStand(x,z)&&Number.isInteger(m)))throw Error('This picture contains a position outside the quay.');
  return card.states;
 }
-// Read one bounded patch at a time. Check scanline lengths and filter bytes.
-// These checks cannot establish that the view agrees with the walk.
+// Verify bounded scanlines and filter bytes. Pixels can differ from the walk.
 async function checkPixels(patches){
  if(typeof DecompressionStream==='undefined')return false;
  for(const [stream,row,height] of patches){
@@ -1343,8 +1341,7 @@ async function checkPixels(patches){
  }
  return true;
 }
-// Both paths carry only their 24 rows of camera and lantern data in this page.
-// The original animated files are separate, requested only on explicit download.
+// Only frame data is inline. Originals download on request.
 const starts=JSON.parse($('starts').textContent);
 const places={
  market:{frames:starts.market,frame:17,file:'Lantern-Quay.png',label:'Market Lane'},
@@ -1373,7 +1370,7 @@ let cur=0,live=false,busy=false,playing=false,clock=0,last=0,dirty=true,quality=
 let log=[],sampleClock=0,noticeID,joy=null,look=null,boost=false,stopped=false;
 let draft=null,moved=false,previousFocus=null;
 let recover=null,restored=false,inFlight=false,queued=false;
-let nudge=0;
+let nudge=0,picturePress=null;
 const manual=$('manual'),held=new Set();
 const two=x=>String(x).padStart(2,'0');
 function warn(e){e.preventDefault();e.returnValue=true}
@@ -1424,7 +1421,7 @@ function select(i){
  $('frame').value=cur+1;$('current').textContent=two(cur+1);dirty=true;
 }
 function release(){
- held.clear();nudge=0;joy=look=null;$('knob').style.transform='';
+ held.clear();nudge=0;picturePress=null;joy=look=null;$('knob').style.transform='';
 }
 function showPicture(card,src,idx=23){
  release();play(false);frames=card;sourcePNG=src;live=false;log=[];
@@ -1669,10 +1666,19 @@ document.addEventListener('visibilitychange',()=>{release();last=performance.now
 window.addEventListener('resize',()=>{if(!busy)resize()});
 canvas.onpointerdown=e=>{
  if(busy||look||manual.open||e.button!==0||stopped)return;
- if(!live)return;
+ if(!live){
+  if(e.isPrimary)picturePress=e.pointerId;
+  return;
+ }
+ if(e.pointerType==='touch')e.preventDefault();
  canvas.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY};
 };
-canvas.onclick=()=>{if(!live)enter()};
+// Escape during a look must not turn its release into a new walk.
+canvas.onclick=e=>{
+ const here=picturePress!==null&&(e.pointerId==null||e.pointerId===picturePress);
+ if(here)picturePress=null;
+ if(!live&&(here||(!e.detail&&!e.pointerType)))enter();
+};
 canvas.onpointermove=e=>{
  if(!live||!look||e.pointerId!==look.id)return;
  if(e.clientX!==look.x||e.clientY!==look.y)protect();
@@ -1681,7 +1687,10 @@ canvas.onpointermove=e=>{
  active[3]=clamp(active[3]-(e.clientY-look.y)*sensitivity,-1.26,1.26);
  look.x=e.clientX;look.y=e.clientY;
 };
-canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(look&&e.pointerId===look.id)look=null};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+ if(look&&e.pointerId===look.id)look=null;
+ if(e.type==='pointercancel'&&e.pointerId===picturePress)picturePress=null;
+};
 const stick=$('stick');
 function tilt(e){
  if(!joy||e.pointerId!==joy.id)return;
@@ -1693,7 +1702,7 @@ function tilt(e){
  $('knob').style.transform='translate('+joy.x*28+'px,'+(-joy.y*28)+'px)'
 }
 stick.onblur=()=>held.delete('Stick');
-// Assistive activation takes a single step. Holding the keyboard or stick is continuous.
+// Assistive click takes one step. Hold for continuous movement.
 stick.onclick=e=>{if(!e.detail&&live&&!joy&&!blocked()&&!manual.open)nudge=.18};
 stick.onpointerdown=e=>{
  if(!live||joy||e.button||blocked()||manual.open)return;
