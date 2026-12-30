@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+Lantern Quay © 2026 Dripstatic Studios LLC. All rights reserved.
+
+The following notice applies to the shader hash function adapted from
+"Hash without Sine" by David Hoskins.
+
+MIT License
+
+Copyright (c) 2014 David Hoskins
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1110">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="data:,">
+<title>Lantern Quay · A playable PNG by Dripstatic Studios</title>
+<style>
+:root{color-scheme:dark;--ink:#fff7e7;--line:#fff4d634;--panel:#101a20e0;--sea:#91f6d3;--g:#2e7d5b;--mono:ui-monospace,Menlo,Consolas,monospace;--gap:clamp(14px,3.15vw,62px);font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:#0f1110}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{user-select:none;-webkit-user-select:none}
+h1,h2,p{margin:0}
+canvas,#fallback{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;touch-action:none}
+canvas{cursor:pointer}
+.live canvas{cursor:grab}
+.live canvas:active{cursor:grabbing}
+#scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#080d1d9c,transparent 22%,transparent 54%,#080c1999 77%,#090f18f9);transition:opacity .45s}
+.live #scrim{opacity:.34}
+.flex,header,.brand,.controls,.timeline,.mainrow,.mark,.tag,button,.infoTop,.quest,.split,#bearing,#tips{display:flex;align-items:center}
+header,.mainrow,.infoTop,.split{justify-content:space-between}
+header{position:absolute;inset:max(18px,env(safe-area-inset-top)) var(--gap) auto;gap:10px}
+button{height:46px;min-width:46px;gap:9px;justify-content:center;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(15px);font:650 14px/1.2 system-ui,sans-serif;letter-spacing:-.015em;padding:0 16px;cursor:pointer;touch-action:manipulation;transition:background .17s,transform .17s,color .17s}
+button:hover{background:#263d43;color:white}
+button:active{transform:translateY(1px) scale(.98)}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--sea);outline-offset:4px}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px;flex:none}
+.brand{gap:13px;text-shadow:0 2px 12px #05060c}
+.brand b{display:block;line-height:1.22;letter-spacing:-.03em;font-weight:740;font-size:17px}
+.mark{justify-content:center;width:42px;height:46px;color:var(--sea);filter:drop-shadow(0 1px 5px #081028)}
+.mark svg{width:40px;height:45px;stroke-width:1.45}
+.micro{font:600 11px/1.55 var(--mono);letter-spacing:.145em;text-transform:uppercase;color:var(--sea)}
+.controls{gap:8px}
+.square{padding:0}
+#help{font:600 18px Georgia,serif}
+#hero{position:absolute;bottom:max(env(safe-area-inset-bottom),4.5vh);left:var(--gap);right:var(--gap);pointer-events:none}
+#hero button,#hero input,#hero .timeline{pointer-events:auto}
+.mainrow{gap:20px;align-items:flex-end}
+h1,h2{font:500 clamp(46px,6.4vw,98px)/1.04 Georgia,'Times New Roman',serif;letter-spacing:-.057em;text-shadow:0 3px 25px #14133073}
+#subtitle{font-size:clamp(14px,1.32vw,18px);opacity:.94;display:block;letter-spacing:-.014em;margin-top:8px}
+.cta{background:var(--sea);border-color:var(--sea);color:#0d312c;box-shadow:0 6px 34px #12352025}
+#enter{font-size:18px;padding:0 27px;gap:20px;height:62px;border-radius:19px;flex-shrink:0;letter-spacing:-.03em}
+#enter svg{width:25px;height:25px}
+.cta:hover{color:#082e26;background:#c6ffe7;transform:translateY(-2px)}
+.timeline{margin-top:clamp(16px,3vh,32px);border-top:1px solid var(--line);gap:18px;padding-top:14px}
+.timeline button{border-radius:50%;background:#0d162161}
+.timeline button:hover{background:#284040}
+.track{position:relative;flex:1;display:flex;align-items:center}
+input{cursor:pointer;display:block;width:100%;height:46px;accent-color:var(--sea);touch-action:none;margin:0;position:relative}
+output{font:500 14px var(--mono);color:#d2d9d8;min-width:65px;text-align:center}
+output b{color:var(--sea)}
+#take{font:500 12px var(--mono);opacity:.76;padding-left:18px;border-left:1px solid var(--line)}
+#announce{position:absolute;top:19%;left:50%;transform:translateX(-50%);border:1px solid var(--line);background:#101a21ea;backdrop-filter:blur(18px);border-radius:15px;color:var(--ink);font-size:14px;max-width:90%;width:max-content;padding:12px 18px;text-align:center;pointer-events:none;z-index:4}
+#quest{position:absolute;top:max(82px,calc(env(safe-area-inset-top) + 64px));left:var(--gap);padding:9px 15px;background:#0e1620db;border:1px solid var(--line);border-radius:18px;font-size:13px;box-shadow:0 5px 18px #1215282a;backdrop-filter:blur(9px);pointer-events:none}
+.quest{gap:10px;font-weight:600}
+#bearing{gap:9px;color:var(--sea);margin-top:3px;font-size:12px}
+#needle{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px}
+#lamps{letter-spacing:4px;font-size:14px;line-height:1.15;color:#ffce7f}
+#tips{position:absolute;bottom:max(env(safe-area-inset-bottom),4vh);left:50%;transform:translateX(-50%);background:#0f1920bc;border:1px solid var(--line);padding:10px 17px;gap:14px;border-radius:14px;font-size:13px;white-space:nowrap;pointer-events:none}
+#tips strong{color:var(--sea);font:600 12px var(--mono)}
+#stick{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:var(--gap);width:112px;height:112px;border:1px solid #fff7d857;border-radius:60px;background:#07162e70;backdrop-filter:blur(4px);touch-action:none}
+#stick span{border-radius:26px;height:46px;width:46px;background:#cffff1cf;box-shadow:0 0 14px #7fffd83d;display:block;pointer-events:none}
+#stick svg{position:absolute;width:100px;height:100px;stroke:#effff4;stroke-width:1.5;pointer-events:none}
+#run{position:absolute;right:var(--gap);bottom:max(24px,env(safe-area-inset-bottom))}
+#run[aria-pressed=true]{background:var(--g);border-color:var(--sea)}
+#touchTip{display:none}
+dialog{background:#101a1b;color:var(--ink);padding:26px;max-width:min(450px,92vw);max-height:89dvh;border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 100px #0009}
+dialog::backdrop{background:#040a17b8;backdrop-filter:blur(5px)}
+h2{font-size:36px;margin:14px 0}
+dialog p{font-size:15px;color:#d9e2df;margin:13px 0}
+dialog strong{color:var(--sea)}
+dialog button{flex-shrink:0}
+.split{gap:10px;margin-top:20px}
+#work{position:absolute;inset:0;z-index:20;display:grid;place-content:center;text-align:center;padding:18px;background:#07171cef}
+progress{display:block;width:100%;height:12px;accent-color:var(--sea)}
+#failure{position:absolute;inset:auto 0 0;padding:26px;background:#091221ed;z-index:30}
+#failure p{margin:12px 0;max-width:580px}
+.drop:after{content:'Drop your Lantern Quay PNG here';position:absolute;inset:12px;border:2px dashed var(--sea);background:#0d322aca;display:grid;place-items:center;text-align:center;padding:20px;font-size:24px;pointer-events:none;border-radius:22px}
+@media (max-width:840px),(any-pointer:coarse){
+ #tips{display:none}#touchTip{display:block;position:absolute;right:var(--gap);bottom:max(90px,calc(env(safe-area-inset-bottom) + 68px));font-size:13px;text-shadow:0 1px 6px black;pointer-events:none}
+ #take{display:none}
+ #enter{height:54px;font-size:16px;gap:12px;padding:0 20px}
+}
+@media (max-width:660px){
+ .brand div:not(.mark){display:none}.brand{gap:0}.mark{width:34px}.mark svg{width:31px}
+ header{gap:6px;top:max(12px,env(safe-area-inset-top))}
+ .controls{gap:6px}.controls button{padding:0 12px;font-size:13px}.controls .square{padding:0}
+ .live .brand{display:none}.live .controls{justify-content:space-between;width:100%}.live .controls button{padding:0 10px}
+ #quest{top:max(70px,calc(env(safe-area-inset-top) + 58px))}
+ #announce{top:27%}
+ #hero{bottom:max(15px,env(safe-area-inset-bottom))}
+ .mainrow{display:block}#enter{margin-top:17px;width:100%}.timeline{margin-top:13px;padding-top:8px;gap:11px}
+ #subtitle{font-size:14px}#scrim{background:linear-gradient(#07101aa6,transparent 20%,transparent 39%,#0c101ac7 74%,#080e17)}
+}
+@media(max-width:400px){.controls button{padding:0 10px;gap:6px}.live .controls button svg{display:none}}
+@media(max-height:550px){
+ #hero{bottom:10px}.timeline{margin-top:9px;padding-top:4px}.mainrow{display:flex}#enter{width:auto;height:46px;margin-top:0}
+ h1{font-size:38px}#subtitle,.brand .micro,#tips{display:none}header{top:8px}#quest{top:62px}
+ #stick{width:96px;height:96px;bottom:14px}#stick svg{width:90px;height:90px}
+ #announce{top:48%}
+}
+</style>
+</head>
+<body>
+<svg hidden style="display:none" aria-hidden="true">
+ <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 18l3-7h16l-3 9H5a2 2 0 0 1-2-2Z"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4l13 8-13 8Z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+</svg>
+<img id="fallback" alt="Moonlit street leading to a lighthouse on the water" hidden>
+<canvas id="scene" aria-label="Lantern Quay. Use WASD or the left stick to walk. Drag to look around."></canvas>
+<div id="scrim"></div>
+<header>
+ <div class="brand">
+  <div class="mark"><svg viewBox="0 0 38 44" aria-hidden="true"><path d="M19 2C15 10 5 20 5 28a14 14 0 0 0 28 0C33 20 23 10 19 2Z"/><path d="m10 30 9-14 9 14-9-3-9 3Zm9-14v11m-9 8q5-3 9-1t9-1"/></svg></div>
+  <div><b>Dripstatic Studios</b><div class="micro">Playable PNG</div></div>
+ </div>
+ <div class="controls">
+  <button id="back" hidden aria-label="Return to original picture">‹ Picture</button>
+  <button id="open"><svg><use href="#i-open"/></svg>Open PNG</button>
+  <input type="file" hidden id="input" accept=".png,image/png">
+  <button id="save"><svg><use href="#i-save"/></svg>Save PNG</button>
+  <button id="help" class="square" aria-label="How to play">?</button>
+ </div>
+</header>
+<div id="hero" hidden>
+ <div class="mainrow">
+  <div><h1>Lantern Quay</h1><p id="subtitle">Pick a frame. Walk into the picture.</p></div>
+  <button class="cta" id="enter">Step inside <svg viewBox="0 0 24 24"><path d="M3 12h13m-5-5 5 5-5 5M7 7V3h14v18H7v-4"/></svg></button>
+ </div>
+ <div class="timeline">
+  <button id="play" aria-label="Play postcard" class="square"><svg><use id="playIcon" href="#i-play"/></svg></button>
+  <div class="track"><input type="range" id="frame" min="1" max="24" step="1" value="1" aria-label="Choose a frame"></div>
+  <output for="frame"><b id="current">01</b> / 24</output><span id="take">2 s · PNG</span>
+ </div>
+</div>
+<section id="walk" hidden>
+ <div id="quest"><div class="quest"><span id="lamps" aria-hidden="true"></span><span id="count"></span></div>
+ <div id="bearing"><span id="needle">↑</span><span id="goal"></span></div></div>
+ <button id="stick" aria-label="Drag to walk, or hold to move forward"><svg viewBox="0 0 100 100"><path d="M44 12l6-5 6 5M12 44l-5 6 5 6M44 88l6 5 6-5M88 44l5 6-5 6"/></svg><span id="knob"></span></button>
+ <button id="run" aria-pressed="false">Sprint</button><div id="touchTip">Left stick to walk · Swipe to look</div>
+ <div id="tips"><span><strong>WASD</strong> walk</span><span>Drag to look</span><span><strong>Shift</strong> sprint</span><span><strong>Esc</strong> picture</span></div>
+</section>
+<div role="status" id="announce" hidden></div>
+<dialog id="manual">
+ <div class="infoTop"><div class="micro">Playable PNG · 01</div><button id="close" class="square" aria-label="Close help">✕</button></div>
+ <h2>Send a walk.</h2>
+  <p>Walk close to each turquoise lantern to light it. Look over the water when all three are lit.</p>
+ <p><strong>Desktop</strong> &nbsp;WASD to move, Shift to sprint, drag to look. The arrow keys also walk and turn.</p>
+ <p><strong>Touch</strong> &nbsp;Move the left stick and drag the view with your other thumb.</p>
+  <p><strong>Save PNG</strong> captures the last two seconds of your walk. <strong>Picture</strong> returns to your starting clip. From there, save the whole clip or pick a frame and step inside.</p>
+ <p>Send the original PNG and this player together. Open the PNG here to continue from any frame. Screenshots and recompressed copies lose the walk. All processing stays on this device.</p>
+  <p>Save any changes before starting a new walk.</p>
+  <div class="split"><button id="home">Market Lane</button><button id="pier">Pier Walk</button></div>
+  <button class="cta" id="resume" style="width:100%;margin-top:12px">Continue</button>
+</dialog>
+<div id="work" hidden><div class="micro">Lantern Quay</div><h2 id="job">Opening the quay…</h2><progress id="progress" max="24"></progress></div>
+<div id="failure" hidden><h2>Lantern Quay</h2><p id="reason"></p><button id="retry">Try again</button></div>
+<noscript>Enable JavaScript and open this HTML in a browser to enter the picture.</noscript>
+<script type="application/json" id="starts">{"market":[[-0.63,12.84,0.038,0.081,3,0],[-0.6004347826086956,12.685217391304347,0.035478260869565216,0.07878260869565218,3.0833333333333335,0],[-0.5708695652173913,12.530434782608696,0.03295652173913043,0.07656521739130435,3.1666666666666665,0],[-0.5413043478260869,12.375652173913043,0.03043478260869565,0.07434782608695653,3.25,0],[-0.5117391304347826,12.220869565217392,0.027913043478260867,0.0721304347826087,3.3333333333333335,0],[-0.48217391304347823,12.066086956521739,0.025391304347826084,0.06991304347826087,3.4166666666666665,0],[-0.4526086956521739,11.911304347826087,0.0228695652173913,0.06769565217391305,3.5,0],[-0.4230434782608695,11.756521739130434,0.020347826086956518,0.06547826086956522,3.5833333333333335,0],[-0.3934782608695652,11.601739130434783,0.017826086956521738,0.0632608695652174,3.6666666666666665,0],[-0.36391304347826087,11.44695652173913,0.015304347826086955,0.06104347826086957,3.75,0],[-0.3343478260869565,11.292173913043477,0.012782608695652172,0.05882608695652174,3.8333333333333335,0],[-0.30478260869565216,11.137391304347826,0.010260869565217389,0.05660869565217391,3.9166666666666665,0],[-0.2752173913043478,10.982608695652173,0.007739130434782606,0.05439130434782609,4,0],[-0.2456521739130435,10.827826086956522,0.0052173913043478265,0.052173913043478265,4.083333333333333,0],[-0.2160869565217391,10.673043478260869,0.0026956521739130365,0.04995652173913044,4.166666666666667,0],[-0.18652173913043474,10.518260869565218,0.00017391304347826042,0.04773913043478261,4.25,0],[-0.15695652173913044,10.363478260869565,-0.0023478260869565226,0.04552173913043479,4.333333333333333,0],[-0.12739130434782608,10.208695652173914,-0.004869565217391306,0.04330434782608696,4.416666666666667,0],[-0.09782608695652173,10.05391304347826,-0.007391304347826089,0.04108695652173913,4.5,0],[-0.06826086956521737,9.89913043478261,-0.009913043478260872,0.03886956521739131,4.583333333333333,0],[-0.03869565217391302,9.744347826086956,-0.012434782608695655,0.036652173913043484,4.666666666666667,0],[-0.009130434782608665,9.589565217391304,-0.014956521739130438,0.03443478260869566,4.75,0],[0.02043478260869569,9.434782608695652,-0.01747826086956522,0.03221739130434783,4.833333333333333,0],[0.050000000000000044,9.28,-0.020000000000000004,0.030000000000000006,4.916666666666667,0]],"pier":[[0.2128290437470874,-10.96507936796132,0,0.055,14.6666666666667,3],[0.2127035423000148,-11.20174600135204,0,0.062,14.750000000000034,3],[0.21257804085294218,-11.438412634742761,0,0.069,14.833333333333368,3],[0.21245253940586958,-11.675079268133482,0,0.076,14.916666666666702,3],[0.21232703795879698,-11.911745901524203,0,0.083,15.000000000000036,3],[0.21220153651172438,-12.148412534914923,0,0.09,15.08333333333337,3],[0.21207603506465178,-12.385079168305644,0,0.097,15.166666666666703,3],[0.21195053361757918,-12.621745801696365,0,0.10400000000000001,15.250000000000037,3],[0.21182503217050658,-12.858412435087086,0,0.111,15.333333333333371,3],[0.21169953072343398,-13.095079068477807,0,0.118,15.416666666666705,3],[0.21157402927636138,-13.331745701868527,0,0.125,15.500000000000039,3],[0.21144852782928877,-13.568412335259248,0,0.132,15.583333333333373,3],[0.21132302638221617,-13.805078968649969,0,0.139,15.666666666666707,3],[0.21119752493514357,-14.04174560204069,0,0.146,15.75000000000004,3],[0.21107202348807097,-14.27841223543141,0,0.153,15.833333333333375,7],[0.21094652204099837,-14.515078868822131,0,0.16,15.916666666666709,7],[0.21082102059392577,-14.751745502212852,0,0.167,16.000000000000043,7],[0.21069551914685317,-14.988412135603573,0,0.17400000000000002,16.083333333333375,7],[0.21057001769978057,-15.225078768994294,0,0.181,16.166666666666707,7],[0.2104445162527081,-15.461745402385015,0,0.188,16.25000000000004,7],[0.2103190148056355,-15.698412035775736,0,0.195,16.33333333333337,7],[0.21019351335856304,-15.935078669166456,0,0.20199999999999999,16.416666666666703,7],[0.21006801191149044,-16.171745302557184,0,0.209,16.500000000000036,7],[0.20994251046441798,-16.408411935947914,0,0.216,16.583333333333368,7]]}</script>
+<script>
+'use strict';
+(()=>{
+// A two-second harbor postcard. The player restores six numbers per frame.
+// No app source, assets, input events, or account data go in the state record.
+const Postcard = (() => {
+  'use strict';
+  const limit = 32 * 1024 * 1024;
+  const count = 24, fps = 12;
+  const signature = Uint8Array.of(137,80,78,71,13,10,26,10);
+  const prefix = 'PlayablePNG\0harbor-v1/';
+  const ascii = new TextEncoder();
+  const bytes = (...values) => Uint8Array.of(...values);
+  const u32 = x => bytes(x >>> 24, x >>> 16, x >>> 8, x);
+  const dims = (w,h) => (w === 640 && h === 360) || (w === 480 && h === 270);
+  const valid = v => { if (!v) throw Error('Choose an original, unmodified playable harbor PNG.'); };
+
+  function stateRecord(states) {
+    valid(Array.isArray(states) && states.length === count);
+    const copy = [];
+    for (const row of states) {
+      valid(Array.isArray(row) && row.length === 6);
+      const [x,z,yaw,pitch,time,mask] = row;
+      const fields = [x,z,yaw,pitch,time,mask];
+      valid(fields.every(Number.isFinite) && Math.abs(x) <= 100 && Math.abs(z) <= 100 &&
+        Math.abs(yaw) <= 6.29 && Math.abs(pitch) <= 1.56 && time >= 0 && time <= 10000 &&
+        Number.isInteger(mask) && mask >= 0 && mask <= 7);
+      copy.push(fields);
+    }
+    return prefix + JSON.stringify(copy);
+  }
+
+  const table = Uint32Array.from({length:256}, (_,c) => {
+    for (let i=0; i<8; i++) c = (c >>> 1) ^ ((c & 1) ? 0xedb88320 : 0);
+    return c;
+  });
+  function crc(b, start, end) {
+    let c = 0xffffffff;
+    for (let i=start; i<end; i++) c = table[(c ^ b[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function chunk(type, ...parts) {
+    const size = parts.reduce((n,p) => n+p.length, 0);
+    const b = new Uint8Array(size+12);
+    b.set(u32(size)); b.set(ascii.encode(type),4);
+    let pos = 8;
+    for (const p of parts) { b.set(p,pos); pos += p.length; }
+    b.set(u32(crc(b,4,pos)),pos);
+    return b;
+  }
+
+  // Each subsequent frame replaces only the rectangle that changed. A 1x1
+  // identical patch keeps a still frame on the timeline at the same duration.
+  function bounds(now, prev, width, height) {
+    if (!prev) return [0,0,width,height];
+    let left=width, right=-1, top=height, bottom=-1;
+    for (let y=0; y<height; y++) {
+      const start = y*width;
+      let a=0, b=width-1;
+      while (a<width && now[start+a]===prev[start+a]) a++;
+      if (a===width) continue;
+      while (b>a && now[start+b]===prev[start+b]) b--;
+      left=Math.min(left,a); right=Math.max(right,b); top=Math.min(top,y); bottom=y;
+      if (left===0 && right===width-1 && top===0 && now[(height-1)*width]!==prev[(height-1)*width])
+        return [0,0,width,height];
+    }
+    return right<0 ? [0,0,1,1] : [left,top,right-left+1,bottom-top+1];
+  }
+
+  // Select PNG's Sub or Up predictor per row. All original RGBA channels
+  // survive, including antialiasing and transparent pixels.
+  async function pack(rgba, width, x, y, w, h) {
+    const stride = width*4, span = w*4, data = new Uint8Array((span+1)*h);
+    const up = new Uint8Array(span);
+    for (let row=0; row<h; row++) {
+      const src = (y+row)*stride + x*4, dst = row*(span+1);
+      let subCost=0, upCost=0;
+      for (let i=0; i<span; i++) {
+        const p = rgba[src+i];
+        const a = (p - (i<4 ? 0 : rgba[src+i-4])) & 255;
+        const b = (p - (row ? rgba[src+i-stride] : 0)) & 255;
+        data[dst+1+i]=a; up[i]=b;
+        subCost+=Math.min(a,256-a); upCost+=Math.min(b,256-b);
+      }
+      data[dst]=1;
+      if (upCost < subCost) { data[dst]=2; data.set(up,dst+1); }
+    }
+    const stream = new Blob([data]).stream().pipeThrough(new CompressionStream('deflate'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function encode(states, draw, {width=640,height=360,onprogress}={}) {
+    valid(dims(width,height));
+    const parts = [signature,
+      chunk('IHDR',u32(width),u32(height),bytes(8,6,0,0,0)),
+      chunk('acTL',u32(count),u32(0))];
+    const meta=chunk('tEXt',ascii.encode(stateRecord(states)));
+    let seq=0, prev=null;
+    for (let i=0; i<count; i++) {
+      let rgba = await draw(i);
+      valid((rgba instanceof Uint8ClampedArray || rgba instanceof Uint8Array) && rgba.length === width*height*4);
+      if (rgba.byteOffset % 4) rgba = new Uint8Array(rgba);
+      const now = new Uint32Array(rgba.buffer,rgba.byteOffset,width*height);
+      const [x,y,w,h] = bounds(now,prev,width,height);
+      parts.push(chunk('fcTL',u32(seq++),u32(w),u32(h),u32(x),u32(y),bytes(0,1,0,fps,0,0)));
+      if (!prev) prev = new Uint32Array(now.length);
+      prev.set(now);
+      const packed = await pack(rgba,width,x,y,w,h);
+      parts.push(i ? chunk('fdAT',u32(seq++),packed) : chunk('IDAT',packed));
+      if (onprogress) await onprogress(i+1,count);
+    }
+    // Keep the image header short so APNG detection works on a short initial read.
+    parts.push(meta,chunk('IEND'));
+    const image = new Blob(parts,{type:'image/png'});
+    valid(image.size <= limit);
+    return image;
+  }
+
+  // Only read our own bounded record. The PNG pixels are for image viewers.
+  // CRC checks catch accidental damage. They do not authenticate a sender.
+  function read(b) {
+    valid(b instanceof Uint8Array && b.length <= limit && signature.every((v,i) => b[i]===v));
+    const view = new DataView(b.buffer,b.byteOffset,b.length);
+    const num = i => view.getUint32(i);
+    let pos=8, seq=0;
+    function next(kind, min, max=min) {
+      valid(pos+12 <= b.length);
+      const size=num(pos), start=pos+8, end=start+size;
+      valid(size >= min && size <= max && end+4 <= b.length);
+      for (let j=0; j<4; j++) valid(b[pos+4+j] === kind.charCodeAt(j));
+      valid(crc(b,pos+4,end) === num(end));
+      pos=end+4;
+      return start;
+    }
+    const head=next('IHDR',13);
+    const width=num(head), height=num(head+4);
+    valid(dims(width,height) && b[head+8]===8 && b[head+9]===6 &&
+      b[head+10]===0 && b[head+11]===0 && b[head+12]===0);
+    const anim=next('acTL',8);
+    valid(num(anim)===count && num(anim+4)===0);
+    for (let i=0; i<count; i++) {
+      const p=next('fcTL',26), w=num(p+4), h=num(p+8), x=num(p+12), y=num(p+16);
+      valid(num(p)===seq++ && w>0 && h>0 && x+w<=width && y+h<=height);
+      valid(i>0 || (w===width && h===height));
+      valid(view.getUint16(p+20)===1 && view.getUint16(p+22)===fps && b[p+24]===0 && b[p+25]===0);
+      let data=next(i ? 'fdAT' : 'IDAT',i ? 12 : 8, width*height*4+8192);
+      if (i) { valid(num(data)===seq++); data+=4; }
+      valid(b[data]===120 && (b[data+1]&32)===0 && view.getUint16(data)%31===0);
+    }
+    const meta=next('tEXt',prefix.length+2,4096);
+    const text = String.fromCharCode(...b.subarray(meta,pos-4));
+    valid(text.startsWith(prefix));
+    let states;
+    try { states=JSON.parse(text.slice(prefix.length)); }
+    catch { throw Error('The playable PNG has an unreadable frame record.'); }
+    valid(stateRecord(states)===text);
+    next('IEND',0);
+    valid(pos===b.length);
+    return {states,width,height};
+  }
+  return Object.freeze({limit,encode,read});
+})();
+
+// A compact triangle builder for the little town. +Y is up. A unit is about a metre.
+const PI=Math.PI, TAU=PI*2, sin=Math.sin, cos=Math.cos;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+function seeded(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
+function rgb(h){let n=parseInt(h.slice(1),16);return [(n>>16)/255,((n>>8)&255)/255,(n&255)/255]}
+const plus=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const times=(a,n)=>[a[0]*n,a[1]*n,a[2]*n];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>times(a,1/(Math.hypot(...a)||1));
+function mesh(){
+ const data=[],lights=[];
+ let tx=0,ty=0,tz=0,rot=0,s=0,c=1;
+ const at=([x,y,z])=>[tx+c*x+s*z,y+ty,tz-s*x+c*z];
+ function group(x,y,z,yaw,fn){
+   const tmp=[tx,ty,tz,rot,c,s];[tx,ty,tz]=at([x,y,z]);rot+=yaw;c=cos(rot);s=sin(rot);
+   fn();[tx,ty,tz,rot,c,s]=tmp;
+ }
+ function face(a,b,d,e,h,emit){
+  a=at(a);b=at(b);d=at(d);if(e)e=at(e);
+  const n=norm(cross(sub(b,a),sub(d,a))),color=rgb(h);
+  function v(p){data.push(...p,...n,...color,emit)}
+  v(a);v(b);v(d);if(e){v(a);v(d);v(e)}
+ }
+ function tri(a,b,d,h,emit=0){face(a,b,d,null,h,emit)}
+ function quad(a,b,d,e,h,emit=0){face(a,b,d,e,h,emit)}
+ function slab(o,u,v,w,h,emit){
+  const p=[];
+  for(let i=0;i<8;i++)p.push(plus(o,plus(times(u,i&1?1:-1),plus(times(v,i&2?1:-1),times(w,i&4?1:-1)))));
+  function side(a,b,c,d){quad(p[a],p[b],p[c],p[d],h,emit)}
+  side(0,2,3,1);side(4,5,7,6);side(2,6,7,3);side(4,0,1,5);side(1,3,7,5);side(4,6,2,0);
+ }
+ function box(x,y,z,w,H,d,h,yaw=0,pitch=0,roll=0,emit=0){
+  const a=cos(yaw),b=sin(yaw),j=cos(pitch),k=sin(pitch),l=cos(roll),m=sin(roll);
+  const u=[a*l+b*k*m,j*m,-b*l+a*k*m],v=[-a*m+b*k*l,j*l,b*m+a*k*l],q=[b*j,-k,a*j];
+  slab([x,y,z],times(u,w/2),times(v,H/2),times(q,d/2),h,emit)
+ }
+ function beam(a,b,r,h,emit=0){
+  const v=sub(b,a),u=norm(cross(v,Math.abs(v[1])>Math.abs(v[0])?[1,0,0]:[0,1,0])),w=norm(cross(u,v));
+  slab(times(plus(a,b),.5),times(u,r/2),times(v,.5),times(w,r/2),h,emit)
+ }
+ function tube(x,y,z,rb,rt,H,n,h,emit=0){
+  const point=(i,r,Y)=>[x+r*cos(i*TAU/n),Y,z+r*sin(i*TAU/n)],lo=y-H/2,hi=y+H/2;
+  for(let i=0;i<n;i++){
+   const a=point(i,rb,lo),b=point(i+1,rb,lo),d=point(i+1,rt,hi),e=point(i,rt,hi);
+   if(rt&&rb)quad(a,e,d,b,h,emit);else if(rb)tri(a,e,b,h,emit);else tri(a,e,d,h,emit);
+   if(rb)tri(a,b,[x,lo,z],h,emit);if(rt)tri(e,[x,hi,z],d,h,emit);
+  }
+ }
+ function glow(x,y,z,size,h){lights.push(...at([x,y,z]),size,...rgb(h))}
+ return {tri,quad,group,box,beam,tube,glow,data,lights};
+}
+
+const lamps=[[-1.52,4.15,'Market Lane'],[5.25,-1.85,'The fish market'],[-.48,-15.75,'Pier end']];
+const posts=[[3.22,23.3],[-3.22,21.4],[3.22,14.8],[-3.22,12.9],[3.22,6.5],[-3.22,4.7],[9.1,-3.7],[-9.1,-3.7],[1.38,-8.5],[-1.38,-12.4]];
+const trees=[[7.9,.28],[-7.9,.3],[-11.8,-1.64],[12.2,-1.4],[-2.81,25.2],[2.7,25.2]];
+const obstacles=[...posts.map(p=>[...p,.28]),...trees.map(p=>[...p,.49]),...lamps.map(([x,z])=>[x,z,.36])];
+// Walkable rectangles already allow room for the player's shoulders.
+function canStand(x,z){
+ const inBounds=(Math.abs(x)<3.70&&z>=.42&&z<26.35)||
+  (Math.abs(x)<13.35&&z>=-4.05&&z<.46)||
+  (Math.abs(x)<1.32&&z>=-17.18&&z< -3.99);
+ return inBounds && !obstacles.some(([a,b,r])=>(a-x)**2+(b-z)**2<(r+.19)**2);
+}
+function opening(){
+ return Array.from({length:24},(_,i)=>{
+  const f=i/23;
+  return [-.63+f*.68,12.84-3.56*f,.038-.058*f,.081-.051*f,3+i/12,0];
+ });
+}
+
+// The light is centered 13 m above the scene origin.
+function makeBeacon(g,x,z){
+  const tau=2*Math.PI, ivory='#f7e7cb', chalk='#fff3df', red='#de493f',
+        rust='#8b322d', bronze='#aa6638', brass='#ffc575', iron='#203044',
+        copper='#287779', verdigris='#53b0a4', cedar='#673d32';
+  let seed=8412;
+  const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+  const polar=(r,h,a)=>[r*Math.sin(a),h,r*Math.cos(a)];
+  const band=(low,high,r0,r1,color,light=0,n=20)=>
+    g.tube(0,(low+high)/2,0,r0,r1,high-low,n,color,light);
+
+  // Each stone has a broken waterline, a sloping shoulder and an off-center crown.
+  function rock(cx,cz,rx,rz,low,high,n,cap,shelf=false){
+    const base=[],bend=[],lip=[];
+    const shift=rand()*tau, skew=rand()*.36-.18;
+    for(let i=0;i<n;i++){
+      const a=shift+tau*(i+rand()*.22)/n;
+      const u=Math.sin(a)*rx,v=Math.cos(a)*rz;
+      const d=.91+rand()*.21, taper=shelf ? .91 : .48+rand()*.25;
+      base.push([cx+u*d,low,cz+v*d]);
+      bend.push([cx+u*d*.97,low+(high-low)*(.48+rand()*.3),cz+v*d*.97]);
+      lip.push([cx+u*d*taper+skew*rx,high-rand()*(shelf ? .055 : .19),cz+v*d*taper]);
+    }
+    const crown=[cx+skew*rx,high,cz];
+    for(let i=0;i<n;i++){
+      const k=(i+1)%n, side=['#41455a','#596075','#363d52','#675f6d'][Math.floor(rand()*4)];
+      g.quad(base[i],base[k],bend[k],bend[i],side);
+      g.tri(bend[i],bend[k],lip[i],side);
+      g.tri(lip[i],bend[k],lip[k],rand()<.5?'#737181':'#565b6a');
+      g.tri(crown,lip[i],lip[k],cap);
+    }
+  }
+
+  function pine(px,pz,h){
+    const foot=1.1;
+    g.tube(px,foot+h*.29,pz,h*.052,h*.03,h*.59,6,cedar);
+    for(let i=0;i<3;i++){
+      const base=foot+h*(.16+.21*i);
+      g.tube(px,base+.21*h,pz,(.246-.044*i)*h,0,.42*h,7,
+        ['#10414a','#1c6264','#2c8376'][i],.06);
+    }
+  }
+
+  function cottage(){
+    const w=1.12, d=.96, sill=1.15, top=2.64, ridge=3.62;
+    g.box(0,1.28,0,2.46,.34,2.12,'#696578');
+    g.box(0,(sill+top)/2,0,2*w,top-sill,2*d,'#f0ac79',0,0,0,.14);
+    for(const sign of [-1,1]){
+      const e=sign*d;
+      g.tri([-w,top,e],[w,top,e],[0,ridge,e],'#b9493c',.13);
+      g.box(sign*1.08,1.99,0,.105,1.38,2.02,cedar);
+      g.quad([0,ridge,-1.19],[0,ridge,1.19],[sign*1.37,2.47,1.19],[sign*1.37,2.47,-1.19],'#81383c',.08);
+      for(const end of [-1.19,1.19])g.beam([0,ridge,end],[sign*1.37,2.47,end],.105,'#ef9369');
+      for(let j=1;j<4;j++){
+        const t=j/4;
+        g.box(sign*1.37*t,ridge-1.15*t,0,.055,.04,2.38,'#b65342');
+      }
+      g.box(sign*1.35,2.46,0,.09,.12,2.43,cedar);
+    }
+    g.box(0,ridge+.02,0,.16,.1,2.47,'#cf7551');
+    g.box(.68,3.3,-.45,.33,1.25,.34,'#b05c4b');
+    g.box(.68,3.91,-.45,.45,.13,.45,'#663d39');
+    function pane(px,py,pz,yaw){
+      g.group(px,py,pz,yaw,()=>{
+        g.box(0,0,0,.66,.73,.1,cedar);
+        g.box(0,0,.06,.55,.61,.04,'#ffb346',0,0,0,1);
+        g.box(0,0,.087,.043,.63,.032,bronze);
+        g.box(0,0,.087,.56,.042,.032,bronze);
+        g.box(0,-.38,.05,.78,.085,.2,ivory);
+        g.glow(0,0,.14,.8,'#ffa346');
+      });
+    }
+    pane(-.54,2.05,d,0);
+    pane(.54,2.05,d,0);
+    pane(w,2.05,-.28,Math.PI/2);
+    g.box(0,2.65,1,2.21,.09,.11,ivory);
+    g.box(0,2.97,1,.32,.32,.04,'#ffd063',0,0,Math.PI/4,1);
+  }
+
+  function gallery(){
+    band(11.15,11.4,1.15,1.28,iron);
+    band(11.4,11.78,1.28,1.74,copper,.08);
+    band(11.78,11.92,1.74,1.76,brass,.32);
+    band(11.92,12.09,1.8,1.8,iron);
+    band(12.09,12.14,1.8,1.8,verdigris,.14);
+    for(let i=0;i<16;i++){
+      const a=tau*i/16, b=tau*(i+1)/16;
+      g.beam(polar(1.7,12.1,a),polar(1.7,12.84,a),.054,iron);
+      for(const h of [12.42,12.83])g.beam(polar(1.7,h,a),polar(1.7,h,b),.052,iron);
+      if(i%2===0)g.beam(polar(1.1,11,a),polar(1.67,11.9,a),.13,bronze);
+    }
+    band(12.14,12.33,1,1,rust,.2);
+    band(12.33,12.41,1.05,1.05,brass,.64);
+    band(12.41,12.69,.89,.89,'#ff9c31',1);
+    band(12.69,13.32,.89,.89,'#fff6b8',1);
+    band(13.32,13.58,.89,.89,'#ffbf47',1);
+    for(let i=0;i<10;i++){
+      const a=tau*(i+.5)/10;
+      g.beam(polar(.94,12.38,a),polar(.94,13.61,a),.072,bronze,.17);
+    }
+    for(const h of [12.45,13.55])band(h-.03,h+.03,.99,.99,brass,.65);
+    g.glow(0,13,0,3.75,'#ffb03b');
+    // Place a halo outside the lens as well for depth-tested sprites.
+    g.glow(0,13,1.05,1.88,'#ffcf64');
+    band(13.59,13.74,1.12,1.31,iron);
+    band(13.74,13.84,1.35,1.35,verdigris,.3);
+    band(13.84,14.15,1.35,.91,copper,.17);
+    band(14.15,15.32,.91,.115,copper,.15);
+    for(let i=0;i<10;i++){
+      const a=i*tau/10;
+      g.beam(polar(.929,14.13,a),polar(.12,15.32,a),.047,verdigris,.25);
+    }
+    band(15.32,15.51,.16,.16,brass,.5,8);
+    band(15.51,16.26,.059,.022,bronze,.27,8);
+    g.beam([-.59,15.95,0],[.62,15.95,0],.04,brass,.45);
+    g.tri([-.61,15.75,0],[-.61,16.15,0],[-.17,15.95,0],red,.38);
+    g.tri([.38,15.81,0],[.38,16.09,0],[.74,15.95,0],brass,.58);
+  }
+
+  g.group(x,0,z,0,()=>{
+    rock(0,0,4.85,4.48,-1.6,1.18,23,'#507465',true);
+    for(let i=0;i<26;i++){
+      const a=(i+rand()*.53)*tau/26, r=4.39+rand()*.55;
+      const u=Math.sin(a),v=Math.cos(a);
+      if(v>.81&&Math.abs(u)<.29)continue;
+      const h=rand()*1.3-.07;
+      rock(u*r,v*(r-.18),.76+rand()*.63,.62+rand()*.77,-1.22,h,6,
+        h>.66?'#647970':'#818094');
+    }
+    for(let i=0;i<10;i++){
+      const a=(i+rand()*.45)*tau/10;
+      rock(Math.sin(a)*5.87,Math.cos(a)*5.71,.5+rand()*.45,.49+rand()*.41,-1.24,-.46+rand()*.45,5,'#7e8390');
+    }
+    pine(-3.19,-.56,3.53);
+    pine(-2.63,.78,2.43);
+    pine(-3.55,1.16,1.45);
+    pine(2.83,-1.44,2.8);
+    pine(1.66,-2.95,2.05);
+    g.group(2.86,0,1.18,.26,cottage);
+
+    // The daymark uses a shared taper so the seams stay flush.
+    band(1.04,1.38,2.16,2.16,'#5b5762');
+    band(1.38,1.65,2.04,1.86,'#b69c89');
+    band(1.65,1.83,1.88,1.88,ivory,.12);
+    const radius=h=>1.83-.078*(h-1.83);
+    const levels=[1.83,3.53,5.48,7.37,9.32,11.22];
+    for(let i=0;i<5;i++){
+      const a=levels[i],b=levels[i+1];
+      band(a,b,radius(a),radius(b),i%2?red:ivory,i%2 ? .25 : .28);
+      if(i>0)band(a-.028,a+.028,radius(a)+.024,radius(a)+.024,i%2?rust:chalk,.16);
+    }
+    function slit(h,a){
+      const depth=radius(h);
+      g.group(0,h,0,a,()=>{
+        g.box(0,0,depth,.39,.84,.18,iron);
+        g.box(0,0,depth+.096,.245,.67,.042,'#ffc856',0,0,0,1);
+        g.box(0,.094,depth+.13,.29,.042,.035,bronze);
+        g.box(0,-.46,depth,.54,.102,.29,chalk,0,0,0,.29);
+        g.glow(0,0,depth+.17,.53,'#ffbe48');
+      });
+    }
+    for(let i=0;i<4;i++){
+      const h=(levels[i+1]+levels[i+2])/2;
+      slit(h,i%2?-.36:.39);slit(h,i%2?1.35:-1.35);
+    }
+    // Landing and door facing the harbor.
+    g.box(0,2.31,1.84,1.05,1.68,.23,rust);
+    g.box(0,2.28,1.978,.83,1.53,.095,copper);
+    g.box(0,2.69,2.04,.48,.42,.055,'#ffc14b',0,0,0,1);
+    g.box(0,2.69,2.08,.047,.44,.04,bronze);
+    g.box(0,3.16,1.96,1.34,.16,.62,iron,0,.16);
+    g.box(0,1.324,2.48,1.63,.34,1.3,'#a68c7c');
+    for(let i=0;i<8;i++)g.box(0,1.265-i*.185,3.29+i*.31,1.48,.24,.34,'#b19f93');
+    for(const side of [-1,1]){
+      for(const i of [0,4,8]){
+        const h=1.46-i*.185;
+        g.box(side*.78,h+.14,3.09+i*.31,.115,1.18,.115,cedar);
+      }
+      g.beam([side*.78,2.18,3.08],[side*.78,.695,5.59],.105,bronze);
+    }
+    g.box(0,-.11,5.98,2.55,.22,1.21,'#98644b');
+    for(const dx of [-1.15,1.15])g.tube(dx,-.47,6.4,.112,.112,1.76,7,cedar);
+    gallery();
+  });
+}
+
+// Two little working boats. The raised stem points along local +Z.
+function makeBoat(g,x,z,yaw,kind){
+  g.group(x,0,z,yaw,()=>{
+    const fishing=kind===1, pi=Math.PI;
+    const oak='#854732', ash='#c98952', tar='#38232c', gold='#ffc168', rope='#d7b68b';
+    const paint=fishing?'#c64446':'#12868f', dark=fishing?'#703345':'#145269';
+    const silk=fishing?'#65dac3':'#ff5963', cream='#ffebb0';
+    const rod=(a,b,w=.025,c=rope,e=.15)=>g.beam(a,b,w,c,e);
+    const post=(x,h,z,r,R,d,c,e=0,n=8)=>g.tube(x,h,z,r,R,d,n,c,e);
+    const brd=(x,h,z,w,H,d,c)=>g.box(x,h,z,w,H,d,c);
+    const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+    const stitch=(p,q,r,s,c,e=.1)=>g.quad(p,q,r,s,c,e);
+
+    // Stations give distance, beam radius and sheer. Planks narrow toward the keel.
+    const hull=[[-2.56,.73,.37],[-2.06,1.04,.21],[-1.16,1.18,.11],[0,1.23,.07],
+      [.95,1.11,.11],[1.76,.83,.20],[2.35,.49,.38],[2.84,.035,.69]];
+    const strake=(i,side)=>{
+      const [l,w,t]=hull[i];
+      return [[0,-1.10,l*.87],[.65,-.79,l*.95],[.87,-.52,l*.978],[.915,-.475,l*.98],
+        [.98,t-.235,l-.02],[1,t-.155,l],[1,t-.045,l],[1.035,t,l]].map(
+          ([a,h,d])=>[side*w*a,h,d]);
+    };
+    const colors=[tar,oak,gold,dark,ash,paint,gold];
+    for(let i=0;i<hull.length;i++){
+      for(const side of [-1,1]){
+        const a=strake(i,side);
+        if(i){
+          const b=strake(i-1,side);
+          for(let j=0;j<7;j++) stitch(a[j],b[j],b[j+1],a[j+1],colors[j],j===6?.46:.12);
+          rod(a[7],b[7],.069,ash,.23);
+        }
+        if(i===0||i===7){
+          for(let j=0;j<7;j++){
+            const p=a[j], q=a[j+1], l=[0,p[1],p[2]], m=[0,q[1],q[2]];
+            if(j===0) g.tri(p,q,m,tar);
+            else stitch(l,p,q,m,colors[j]);
+          }
+        }
+        if(i>0&&i<7) rod(a[2],a[7],.046,oak);
+      }
+      if(i){
+        const left=strake(i-1,-1)[7], right=strake(i-1,1)[7];
+        const L=strake(i,-1)[7], R=strake(i,1)[7];
+        for(let p=0;p<3;p++){
+          const t=p/3,T=(p+1)/3;
+          stitch(mix(left,L,t),mix(right,R,t),mix(right,R,T),mix(left,L,T),
+            ['#ba7141','#ce8551','#d4965f'][(i+p)%3]);
+        }
+      }
+    }
+    rod([-.76,.38,-2.56],[.76,.38,-2.56],.078,ash);
+    rod([0,-.84,2.60],[0,.82,2.84],.118,oak);
+    rod([0,.61,2.81],[0,.91,2.94],.095,gold,.48);
+    for(const side of [-1,1]){
+      // A raised, open taffrail with a handhold along each quarter.
+      const a=[side*.72,.65,-2.5], b=[side*1.03,.49,-2.02], c=[side*1.16,.39,-1.17];
+      for(const p of [a,b,c]) rod([p[0],p[1]-.31,p[2]],p,.052,oak);
+      rod(a,b,.064,ash);rod(b,c,.064,ash);
+      rod([side*.78,.21,1.76],[side*.78,.50,1.76],.055,oak);
+      rod([side*.78,.50,1.76],[0,.81,2.77],.06,ash);
+    }
+    const mastZ=.53, mastY=fishing?3.33:5.72;
+    post(0,(mastY+.07)/2,mastZ,.115,.048,mastY-.07,oak);
+    for(const [h,r] of [[.24,.145],[.68,.125],[mastY-.52,.087],[mastY,.085]])
+      post(0,h,mastZ,r,r,.095,gold,.32);
+    brd(0,.32,1.25,1.84,.095,.29,ash);
+    brd(0,.31,-.70,2.23,.10,.31,ash);
+    for(const s of [-1,1]){
+      rod([0,mastY-.59,.53],[s*1.16,.15,-.28],.019);
+      rod([s*1.16,.15,-.28],[s*1.07,.53,-.216],.048,ash);
+    }
+    rod([0,mastY-.61,.53],[0,.82,2.84],.023);
+    rod([0,mastY-.47,.53],[.65,.63,-2.44],.018);
+    function lamp(u,y,v,r){
+      post(u,y-.115,v,r*1.18,r*1.18,.056,tar);
+      post(u,y,v,r*.83,r,.216,'#ffdb73',1);
+      post(u,y+.147,v,r*1.28,r*.42,.103,gold,.4);
+      post(u,y+.225,v,.031,.027,.07,tar);
+      g.glow(u,y,v,r*8,'#ff9834');
+    }
+    rod([.64,.35,-2.43],[.64,1.09,-2.43],.067,oak);
+    lamp(.64,1.22,-2.43,.134);
+    lamp(0,.83,2.46,.109);
+    rod([0,.50,2.46],[0,.72,2.46],.053,oak);
+    // Split-tailed pennant, its two faces folded away from the mast.
+    const flag=(t,h)=>[Math.sin(t*7)*.142,mastY-.06-.43*h-.18*t+.068*Math.sin(t*7),mastZ-1.37*t];
+    for(let i=0;i<4;i++){
+      let a=i*.2,b=a+.2;
+      stitch(flag(a,0),flag(a,1),flag(b,1),flag(b,0),i===0?gold:silk,.61);
+    }
+    for(const h of [0,1]) g.tri(flag(.8,h),flag(1,h),flag(.8,.5),silk,.63);
+
+    if(!fishing){
+      // The billowing linen is cut into separate panels between a boom and a gaff.
+      const cloth=(u,v)=>[-.095-.63*u-Math.sin(pi*u)*(.055+.42*Math.sin(pi*v)),
+        .95+.18*u+v*(3.64+.42*u),.40-u*(2.86-.82*v)];
+      for(const edge of [0,1]) rod(cloth(0,edge),cloth(1,edge),.075,ash);
+      rod(cloth(1,1),[0,mastY-.37,mastZ],.022);
+      rod(cloth(1,0),[-.7,.64,-2.49],.029);
+      const cut=[0,.044,.088,.18,.32,.46,.60,.74,.88,.96,1];
+      for(let i=0;i<8;i++){
+        for(let j=0;j<cut.length-1;j++){
+          const u=i/8, U=(i+1)/8, v=cut[j], V=cut[j+1];
+          const c=j===0||j===9?paint:j===1?gold:['#f8d19b','#ffe6ae','#ffdfa5'][(i+2*j)%3];
+          stitch(cloth(u,v),cloth(U,v),cloth(U,V),cloth(u,V),c,.36);
+        }
+      }
+      // Compass rose appliqué on both sides.
+      for(const side of [-1,1]){
+        const point=(a,r)=>{
+          const p=cloth(.51+Math.cos(a)*r,.5+Math.sin(a)*r*.70);
+          p[0]+=side*.034; return p;
+        };
+        for(let i=0;i<16;i++){
+          const a=i*pi/8,b=(i+1)*pi/8;
+          const rad=j=>j%2?.105:j%4?.211:.323;
+          g.tri(point(0,0),point(a,rad(i)),point(b,rad(i+1)),i%2?paint:dark,.43);
+          if(i%2===1)g.tri(point(a-.085,.225),point(a+.085,.225),point(a,.316),silk,.6);
+        }
+      }
+      // A smaller headsail catches the wind on the far side of the forestay.
+      const jib=(u,v)=>[.06+(1-v)*.57*Math.sin(u*pi),.88+.09*u+v*(3.97-.09*u),.68+1.96*u*(1-v)];
+      for(let i=0;i<6;i++){
+        const a=i/6,b=(i+1)/6;
+        for(let j=0;j<8;j++){
+          const v=j/8,w=(j+1)/8,c=j===1?gold:j<5?(i%2?paint:'#20aca8'):cream;
+          if(j===7)g.tri(jib(a,v),jib(b,v),jib(a,1),c,.44);
+          else stitch(jib(a,v),jib(b,v),jib(b,w),jib(a,w),c,.44);
+        }
+      }
+    }else{
+      // Reefed canvas lashed under a short boom. Signal flags above the foredeck.
+      rod([0,1.39,.48],[0,1.64,-2.14],.083,oak);
+      rod([0,mastY-.41,.52],[0,1.67,-2.10],.026);
+      for(let i=0;i<6;i++){
+        const p=mix([0,1.26,.43],[0,1.50,-2.10],i/6);
+        const q=mix([0,1.26,.43],[0,1.50,-2.10],(i+1)/6);
+        rod(p,q,.224+(i%3)*.027,i%2?cream:'#f9d695',.35);
+        brd(p[0],p[1],p[2],.29,.30,.047,oak);
+      }
+      for(let i=1;i<=5;i++){
+        const a=[0,mastY-.61,.53], b=[0,.82,2.84];
+        const p=mix(a,b,i/7), q=mix(a,b,(i+.72)/7);
+        g.tri(p,q,[.16,p[1]-.49,p[2]+.07],[cream,paint,silk][i%3],.66);
+      }
+      for(let i=0;i<3;i++){
+        let u=(i-1)*.57;
+        brd(u,.44,-1.67,.52,.42,.69,oak);
+        for(let j=0;j<4;j++) brd(u,.66,-1.92+.165*j,.54,.055,.132,ash);
+        for(let s of [-1,1])brd(u+s*.175,.46,-1.67,.05,.47,.71,dark);
+      }
+    }
+    // Coopered keg with two dark bands and an oversized bung.
+    post(-.64,.394,-.07,.24,.254,.53,ash,0,10);
+    for(const y of [.226,.583])post(-.64,y,-.07,.26,.26,.054,tar,0,10);
+    post(-.56,.682,-.07,.051,.047,.052,oak,0,6);
+  });
+}
+
+function buildTown(g){
+ const {box:B,beam:L,quad:Q,tri:T,tube:C,glow:G,group:A}=g, rand=seeded(753);
+ const pick=a=>a[Math.floor(a.length*rand())], timber='#492c39',oak='#885142',tile='#354765',flame='#ffcb65',gold='#dfa569',iron='#292c49';
+ const plaster=['#efbc98','#f3c9ad','#81a19b','#e69c83','#afbbcb','#f7cf9e'];
+ const roofs=['#903e47','#324660','#275063','#6e3751','#bc5b40'];
+ function glass(x,y,z,w,h,lit){
+  B(x,y,z,w+.2,h+.19,.115,timber);
+  B(x,y,z+.075,w,h,.035,lit?pick(['#ffbd56','#ffa344','#ffe294']):'#5794bd',0,0,0,lit?1.07:.19);
+  B(x,y,z+.116,.047,h,.05,oak);B(x,y+.11*h,z+.12,w,.05,.05,oak);
+  B(x,y-h/2-.11,z+.09,w+.34,.12,.31,oak);
+  if(lit)G(x,y,z+.22,w*1.36,'#fa7328');
+ }
+ function building(X,Z,yaw,w,h,id,simple=false){
+  A(X,0,Z,yaw,()=>{
+   const D=5.1,up=1.94+w*.10,col=plaster[id%plaster.length],roof=roofs[(id*3+1)%5],edge=w*.5,step=2.84;
+   B(0,h/2,-D/2,w,h,D,col);
+   B(0,.42,-D/2,w+.05,.84,D+.09,'#756673');
+   for(const f of [0,-D]){
+    T([-edge,h,f],[edge,h,f],[0,h+up,f],col);
+    for(const s of [-1,1])L([s*(edge+.32),h-.19,f+.17],[0,h+up+.1,f+.17],.19,timber);
+   }
+   for(const s of [-1,1]){
+    const x=s*(edge+.39),y=h-.26,r=h+up+.2;
+    Q([0,r,.47],[x,y,.47],[x,y,-D-.4],[0,r,-D-.4],roof);
+    L([x,y,.47],[x,y,-D-.4],.17,timber);
+    if(!simple)for(let i=1;i<=6;i++)L([x*i/7,r+(y-r)*i/7,.42],[x*i/7,r+(y-r)*i/7,-D-.39],.058,timber);
+    if(!simple)B(s*(edge-.08),h/2,.055,.19,h,.17,timber);
+   }
+   L([0,h+up+.21,.48],[0,h+up+.21,-D-.4],.2,roof);
+   B(edge*.53,h+up-.66,-3.7,.64,2.8,.62,'#9e6253');
+   B(edge*.53,h+up+.73,-3.7,.8,.26,.75,timber);
+   for(let i=0;i<2;i++){
+    B(0,i?h:step,.09,w+.12,.18,.19,timber);
+    B(0,i?h-.17:step-.16,.10,w,.047,.22,oak)
+   }
+   for(let k=0;k<2;k++)for(let i=0;i<3;i++){
+    const x=(i-1)*w*.316, y=k?step+(h-step)*.49:1.63;
+    if(!k&&i===1)continue;
+    glass(x,y,.06,k?.81:1.12,k?1.22:1.16,rand()>.21);
+    if(k&&!simple){
+     for(const s of [-1,1]){B(x+.65*s,y,.12,.26,1.27,.08,roof);B(x+.65*s,y+.37,.17,.26,.065,.07,gold)}
+    }
+   }
+   if(simple)return;
+   B(0,1.11,.06,1.28,2.22,.2,timber);
+   B(0,1.02,.17,.99,2.04,.08,roof);
+   B(0,1.52,.23,.67,.48,.05,flame,0,0,0,.98);
+   B(0,1.52,.27,.043,.54,.035,timber);
+   B(.31,.87,.24,.1,.1,.12,gold);
+   B(0,.11,.26,1.57,.22,.73,'#8e8390');
+   B(0,.041,.69,1.76,.082,.24,'#70647a');
+   for(const s of [-1,1]){
+    B(s*.73,1.41,.09,.12,step,.15,timber);
+    B(s*.91,(step+h)*.5,.06,.12,h-step,.13,timber);
+    L([s*.96,h+.09,.095],[s*edge*.67,h+up*.31,.095],.125,timber);
+    L([s*(edge-.08),step+.11,.1],[s*(edge-.72),step+.79,.1],.11,oak);
+    L([s*.66,1.97,.23],[s*1.11,2.62,.23],.12,timber);
+   }
+   glass(0,h+.83,.08,.67,.91,id%3!==0);
+   if(id%3!==0){
+    let width=w-.24,sl=width/11;
+    for(let j=0;j<11;j++){
+     let x=-width/2+sl*(j+.5),t=j%2?'#ffdfac':id%2?'#d75254':'#19847f';
+     B(x,2.6,.65,sl+.004,.066,1.38,t,0,.34);
+     B(x,2.26,1.28,sl,.27,.06,t);T([x-sl/2,2.13,1.31],[x+sl/2,2.13,1.31],[x,2.02,1.31],t);
+    }
+    for(let s of [-1,1])L([s*(edge-.33),1.8,.26],[s*(edge-.33),2.34,1.28],.074,oak)
+   }else{
+    let x=edge-.95;
+    B(x,3.45,.87,.11,.13,1.76,oak);
+    for(let d of [.64,1.42])B(x,3.15,d,.036,.68,.036,gold);
+    B(x,2.91,1.04,.16,.83,1.12,timber);
+    for(let s of [-1,1]){
+     B(x+s*.092,2.91,1.04,.035,.69,.97,'#1e625e');
+     B(x+s*.113,2.91,1.04,.028,.37,.37,gold,0,.785,0,.43);
+    }
+   }
+   for(const s of [-1,1]){
+    const x=s*w*.316;
+    B(x,.84,.33,1.25,.26,.33,oak);
+    for(let i=-2;i<=2;i++){
+     const dx=x+i*.224;
+     C(dx,1.08,.39,.11,.17,.25+rand()*.19,5,'#277d5d');
+     C(dx,1.27+rand()*.12,.41,.075,.062,.12,5,pick(['#fd7d87','#ffbb53','#d382d9']),.35)
+    }
+   }
+  })
+ }
+ // Stone lane with inset borders and a brass inlay.
+ B(0,-.28,14,10,.47,27,'#4c526d');
+ for(let j=0;j<61;j++)for(let i=0;i<12;i++){
+  let x=(i-5.5)*.79+(j%2?.2:-.2),z=1.29+j*.445;
+  B(x,-.045+rand()*.01,z,.776,.08,.429,pick(['#766984','#887787','#6f6e84','#80758e','#787789','#696782']));
+ }
+ for(const s of [-1,1]){
+  B(s*2.51,-.014,14,.12,.05,25.8,'#cba475');
+  for(let i=0;i<4;i++)building(s*4.72,4.61+6.38*i,-s*PI/2,6.28,5.65+rand()*1.52,(s===1?4:0)+i);
+  for(let i=0;i<2;i++)building(s*(7.81+6.1*i),1.33,PI,6.04,6+rand()*1.55,9+i+(s===1?2:0));
+  for(let i=0;i<4;i++)building(s*16.55,4.2-i*5.85,-s*PI/2,5.8,6.5+rand()*2.4,14+i+(s===1?4:0),true);
+  B(s*20,-.6,-4.8,10,1.2,26,'#595572');
+  for(let i=0;i<6;i++)building(s*(18+5.8*i),-18,0,5.76,4+rand()*4,23+i,true);
+ }
+ for(let i=-1;i<=1;i++)building(i*6.25,27.45,PI,6.23,i===0?7.8:6.5,8+i);
+ for(let i=0;i<3;i++){
+  const r=.72+i*.12;for(let j=0;j<24;j++)Q([r*sin(j*TAU/24),.022,9+r*cos(j*TAU/24)],[(r+.055)*sin(j*TAU/24),.022,9+(r+.055)*cos(j*TAU/24)],[(r+.055)*sin((j+1)*TAU/24),.022,9+(r+.055)*cos((j+1)*TAU/24)],[r*sin((j+1)*TAU/24),.022,9+r*cos((j+1)*TAU/24)],gold,.26);
+ }
+ for(let j=0;j<8;j++){const a=j*TAU/8;A(0,.019,9,a,()=>{T([0,0,.22],[-.116,0,.15],[0,0,j%2?.57:.92],flame,.4);T([0,0,.22],[.116,0,.15],[0,0,j%2?.57:.92],gold,.2)})}
+ // Docks, pilings and hand-wound rope.
+ B(0,-.46,-1.52,30,.77,5.88,'#4d3544');
+ for(let i=0;i<16;i++)for(let j=0;j<6;j++)B((j-2.5)*5,-.045,1.2-i*.36,4.98,.085,.347,pick(['#825752','#80565a','#745561','#94675c']));
+ for(let i=0;i<40;i++)B(0,-.05,-4.48-.333*i,3.55,.095,.321,pick(['#845957','#915f54','#996955','#855959']));
+ for(const s of [-1,1]){
+  B(s*1.56,-.22,-11,.24,.32,13.44,timber);
+  for(let i=0;i<11;i++){
+   let x=i<6?1.68:1.68+2.48*(i-5),z=i<6?-4.42-2.63*i:-4.42;
+   C(s*x,-.18,z,.125,.118,1.63,9,oak);C(s*x,.48,z,.14,.14,.139,9,gold);
+   if(i>0&&i!==6){let a=[s*x,.47,z],b=i<6?[s*x,.47,z+2.63]:[s*(x-2.48),.47,z];let m=times(plus(a,b),.5);m[1]=.18;L(a,m,.038,'#b79065');L(m,b,.038,'#b79065')}
+  }
+ }
+ function post(x,z){
+  C(x,.2,z,.22,.14,.4,8,iron);C(x,1.29,z,.087,.047,2.2,8,iron);
+  for(let y of [.14,.37,1.95,2.24])C(x,y,z,.113,.115,.063,8,gold);
+  C(x,2.21,z,.14,.28,.18,6,iron);C(x,2.56,z,.21,.29,.56,6,'#ffdf72',1.2);
+  C(x,2.99,z,.369,.064,.31,6,iron);C(x,3.21,z,.073,.01,.23,6,gold);
+  for(let i=0;i<6;i++){let a=i*PI/3;L([x+.21*cos(a),2.26,z+.21*sin(a)],[x+.29*cos(a),2.84,z+.29*sin(a)],.04,timber)}
+  G(x,2.55,z,1.76,'#ff882b');G(x,2.55,z,.62,'#ffcc4f');
+ }
+ posts.forEach(([x,z])=>post(x,z));
+ for(const [x,z] of lamps){C(x,.115,z,.38,.31,.23,8,iron);C(x,.65,z,.22,.135,.86,8,'#286764');C(x,1.09,z,.22,.38,.11,8,gold);C(x,1.17,z,.37,.3,.09,8,iron);C(x,1.9,z,.42,.12,.26,8,'#27394a');C(x,2.13,z,.118,.0,.29,8,gold);
+  for(let i=0;i<4;i++){let a=i*PI/2+.785;C(x+.276*cos(a),1.5,z+.276*sin(a),.026,.026,.62,5,gold)}
+ }
+ // Lantern strings over the street.
+ for(const z of [2.95,8.38,15.68,22.38]){
+  function rope(u){return [u*9.42-4.71,4.67+Math.pow(u-.5,2)*4.8+.19*cos(z),z+.63*u]}
+  for(let i=0;i<20;i++){
+   let [x,y,v]=rope((i+.5)/20);L(rope(i/20),rope((i+1)/20),.021,timber);
+   if(i%4===1){
+    C(x,y-.13,v,.018,.018,.26,5,iron);C(x,y-.48,v,.131,.117,.34,7,flame,1.15);C(x,y-.276,v,.173,.09,.095,7,iron);C(x,y-.688,v,.048,.15,.083,7,gold);G(x,y-.48,v,.74,'#ff7530')
+   }else{
+    T(rope(i/20+.003),rope((i+1)/20-.003),[x+.094,y-.39-rand()*.22,v-.117],pick(['#d9476b','#f99d47','#19b49f','#fae1bd']),.23)
+   }
+  }
+ }
+ function bunch(x,y,z,r,h){
+  const edges=7,point=(i,rad,Y)=>[x+cos(TAU*i/edges)*rad,Y,z+sin(TAU*i/edges)*rad];
+  for(let i=0;i<edges;i++){
+   let a=point(i,r,y),b=point(i+1,r,y);
+   T(a,b,[x,y+r*.85,z],h,.13);T(b,a,[x,y-r*.68,z],h)
+  }
+ }
+ for(const [x,z] of trees){
+  C(x,.35,z,.42,.46,.72,9,'#623e4a');C(x,.68,z,.475,.475,.13,9,gold);C(x,1.6,z,.176,.099,2.34,7,oak);
+  for(let i=0;i<8;i++){
+   let a=i*2.4,u=x+cos(a)*.83,v=z+sin(a)*.77,h=2.08+rand()*1.2;
+   L([x,1.5,z],[u,h,v],.098,oak);
+   bunch(u,h,v,.64+rand()*.49,pick(['#ab466b','#ec7688','#c85871','#e77580','#ac405d']));
+  }
+  bunch(x,3.61,z,1.06,'#f69099')
+ }
+ for(const s of [-1,1])for(let i=0;i<6;i++){
+  const x=s*(4.23+rand()*.16),z=3.55+i*3.8;
+  C(x,.44,z,.33,.37,.88,10,oak);
+  for(let y of [.13,.73,.88])C(x,y,z,.38,.38,.071,10,iron)
+ }
+ // Hills wrap around the horizon.
+ for(let j=0;j<2;j++)for(let i=0;i<52;i++){
+  const a=i*TAU/52+j*.05,r=64+32*j,h=4+rand()*16;
+  C(r*sin(a),h*.5-2,r*cos(a),10+rand()*12,.04,h,7,j?'#594a77':'#21395a');
+ }
+ makeBeacon(g,-2,-38);
+}
+
+// Raw WebGL 2. The player deliberately has no network dependencies.
+function createHarbor(canvas){
+ const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
+ if(!gl)throw Error('This browser needs WebGL 2. Open this file in a current browser with hardware acceleration enabled.');
+ const common=`#version 300 es
+ precision highp float;
+ uniform vec3 eye,R,U,F;
+ uniform vec2 lens,px;
+ uniform float t,mir;
+ const float sea=-.65;
+ vec4 project(vec3 p){
+  vec3 q=p-eye;
+  float d=dot(q,F);
+  return vec4(vec2(dot(q,R),dot(q,U))/lens,d*1.0008-.12005,d);
+ }
+ vec3 ray(vec2 q){return normalize(F+q.x*lens.x*R+q.y*lens.y*U);}
+ float hash(vec2 p){
+  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+  q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);
+ }
+ float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+ }
+ `;
+ function program(v,f){
+  const p=gl.createProgram();
+  for(const [k,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){
+   let a=gl.createShader(k);gl.shaderSource(a,common+s);gl.compileShader(a);
+   if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));
+   gl.attachShader(p,a);gl.deleteShader(a)
+  }
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  const out={p};for(const k of 'eye R U F lens px t mir shift mask lake'.split(' '))out[k]=gl.getUniformLocation(p,k);
+  return out;
+ }
+ const screen=`out vec2 uv;
+ void main(){uv=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(uv,.99999,1.);}`;
+ const sky=program(screen,`
+ in vec2 uv;out vec4 o;
+ void main(){
+  vec3 d=ray(uv);d.y*=mir;float h=max(0.,d.y);
+  vec3 night=vec3(.022,.039,.143);
+  vec3 col=mix(vec3(.89,.38,.36),vec3(.225,.234,.52),smoothstep(-.04,.24,h));
+  col=mix(col,night,smoothstep(.105,.64,h));
+  vec2 sp=d.xz/(.06+h);
+  float c=noise(sp*2.2+t*.018)+.5*noise(sp*4.4)+.24*noise(sp*8.);
+  col+=vec3(.224,.074,.193)*smoothstep(.93,1.36,c)*smoothstep(.02,.18,h)*max(0.,1.-1.8*h);
+  vec2 st=d.xz/(1.03+h)*242.;
+  vec2 cell=floor(st);
+  float i=hash(cell);
+  float star=1.-smoothstep(.02,.145,length(fract(st)-.5));
+  col+=star*step(.87,i)*smoothstep(.07,.5,h)*(.52+.27*sin(t*1.6+421.*i));
+  vec3 m=normalize(vec3(.322,.365,-1.));
+  float r=length(m-d);
+  col+=vec3(.73,.54,.36)*.27*exp(-r*6.)+vec3(.91,.69,.44)*.38*exp(-r*23.);
+  col=mix(col,vec3(1.0,.943,.767)-.05*noise(d.xy*92.),1.-smoothstep(.049,.052,r));
+  o=vec4(col,1.);
+ }`);
+ const basic=program(`
+ layout(location=0)in vec3 pos;layout(location=1)in vec3 normal;
+ layout(location=2)in vec3 color;layout(location=3)in float emit;
+ uniform vec3 shift;uniform vec3 mask;
+ out vec3 vColor,vPos;out float vLit;
+ float light(vec3 pt,vec3 p){vec3 d=pt-p;return 1./(1.+.38*dot(d,d));}
+ void main(){
+  vec3 p=pos+shift;vPos=p;vLit=emit;
+  vec3 n=normal;
+  float key=abs(dot(n,normalize(vec3(.47,.85,-.38))));
+  float warm=0.;
+  if(abs(p.x)<15.&&p.z> -21.&&p.y<10.){
+   if(p.z>-.7){
+    float z=clamp(round((p.z-4.7)/8.2),0.,2.)*8.2;
+    warm+=light(vec3(-3.22,2.53,4.7+z),p)+light(vec3(3.22,2.53,6.5+z),p);
+    warm+=.63*light(vec3(4.44,1.72,p.z),p)+.63*light(vec3(-4.44,1.72,p.z),p);
+   }
+   warm+=light(vec3(sign(p.x)*9.1,2.55,-3.7),p)+light(vec3(1.38,2.55,-8.5),p)+light(vec3(-1.38,2.55,-12.4),p);
+   warm+=.85*(mask.x*light(vec3(-1.52,1.48,4.15),p)+mask.y*light(vec3(5.25,1.48,-1.85),p)+mask.z*light(vec3(-.48,1.48,-15.75),p));
+  }
+  vec3 ambient=vec3(.265,.31,.555)+vec3(.23,.275,.37)*key;
+  vec3 albedo=color*ambient+vec3(.015,.018,.066);
+  albedo+=warm*vec3(1.,.465,.155)*(color*.94+.17)*(.7+.3*key);
+  albedo*=.74+.26*smoothstep(-.09,.66,p.y);
+  vColor=mix(albedo,color,min(1.,emit))+max(emit-1.,0.)*.38;
+  p.y=sea+mir*(p.y-sea);
+  gl_Position=project(p);
+ }`,`
+ in vec3 vColor,vPos;in float vLit;out vec4 o;
+ void main(){
+  if(mir<0.&&vPos.y<sea-.015)discard;
+  vec3 col=vColor;
+  float dist=length(eye-vPos);
+  float mist=1.-exp(-.009*max(0.,dist-4.)-.000122*max(0.,dist-18.)*max(0.,dist-18.));
+  vec3 fog=mix(vec3(.195,.215,.48),vec3(.59,.343,.51),smoothstep(45.,98.,dist));
+  if(vPos.y<.04&&vPos.y>-.04&&dist<22.){
+    vec2 p=vPos.xz;
+    float grain=noise(p*(p.y>1.3?vec2(12.,22.):vec2(4.,64.)));
+    vec2 a=p-vec2(-1.52,4.15),b=p-vec2(5.25,-1.85),c=p-vec2(-.48,-15.75);
+    float s=min(dot(a,a),min(dot(b,b),dot(c,c)));
+    vec2 r=vec2(abs(p.x)-3.22,mod(p.y-(p.x<0.?4.7:6.5)+4.15,8.3)-4.15);
+    float l=dot(r,r);
+    if(p.y>1.4){
+      s=min(s,l*2.);
+      col+=vec3(.29,.145,.042)*exp(-l*.39);
+      col*=1.-.52*smoothstep(3.4,4.7,abs(p.x));
+    }
+    col+=vec3(.008,.21,.206)*exp(-s*1.4);
+    col*=.32+.68*smoothstep(.08,1.,s);
+    col*=.94+.06*sin(p.y*22.+grain*2.);
+    col*=.94+.1*grain;
+    vec3 v=normalize(vPos-eye);
+    float shine=pow(max(0.,dot(v.xz,normalize(vec2(.09,-1.)))),5.);
+    col+=vec3(.22,.25,.42)*shine*(.27+.56*grain);
+  }
+  o=vec4(mix(col,fog,mist*(1.-.67*min(vLit,1.))),1.);
+ }`);
+ const water=program(screen,`
+ in vec2 uv;uniform sampler2D lake;out vec4 o;
+ void main(){
+  vec3 d=ray(uv);
+  if(d.y>=-.001)discard;
+  float dist=(sea-eye.y)/d.y;if(dist>132.)discard;
+  vec3 w=eye+d*dist;
+  vec4 clip=project(w);gl_FragDepth=clip.z/clip.w*.5+.5;
+  vec2 cell=w.xz*vec2(1.8,10.);
+  float a=noise(cell+vec2(.35*t,1.31*t)),b=noise(cell*.46+vec2(-.52*t,.32*t));
+  float wave=.5*(a+b)-.49;
+  vec2 q=uv*.5+.5+vec2(.025*(a-.45),.119*wave)*max(.27,1.-dist*.013);
+  vec3 reflection=texture(lake,clamp(q,vec2(.004),vec2(.996))).rgb;
+  float fres=pow(1.-abs(d.y),2.);
+  vec3 col=mix(vec3(.031,.225,.285),reflection,.36+.53*fres);
+  col+=vec3(.076,.311,.36)*(.15+wave);
+  col+=vec3(1.,.79,.47)*smoothstep(.73,.916,a)*pow(max(0.,dot(normalize(d.xz),normalize(vec2(.245,-1.)))),106.);
+  o=vec4(col,1.);
+ }`);
+ const sparks=program(`
+ layout(location=0)in vec3 pos;layout(location=1)in float size;
+ layout(location=2)in vec3 color;
+ out vec3 tint;
+ void main(){
+   vec3 q=pos;
+   q.y=sea+(q.y-sea)*mir;
+   vec3 v=q-eye;
+   float l=length(v);
+   q-=normalize(v)*min(.37*size,.51);
+   vec4 clip=project(q);
+   gl_Position=clip;
+   gl_PointSize=clamp(size*px.y/(max(.02,clip.w)*lens.y),1.,402.);
+   tint=color*smoothstep(.14,.85,l)*exp(-.008*l);
+   if(clip.w<=.08)gl_Position=vec4(4.,4.,4.,1.);
+ }`,`
+ in vec3 tint;out vec4 o;
+ void main(){
+   vec2 p=gl_PointCoord*2.-1.;
+   float z=dot(p,p),halo=exp(-z*5.4)*.31+exp(-z*23.)*.27+exp(-z*148.)*.28;
+   o=vec4(tint*halo,1.);
+ }`);
+ function buffer(arr,stream,spark=false){
+  let vao=gl.createVertexArray(),buf=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  let stride=spark?7:10,offset=0;
+  (spark?[3,1,3]:[3,3,3,1]).forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,offset*4);offset+=n});
+  const b={vao,buf,set(a){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),stream?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);this.count=a.length/stride}};
+  b.set(arr);gl.bindVertexArray(null);return b
+ }
+ function paint(b,kind=gl.TRIANGLES){gl.bindVertexArray(b.vao);gl.drawArrays(kind,0,b.count)}
+ function object(fn){
+  const m=mesh();fn(m);
+  return {geo:buffer(m.data,false),lights:m.lights}
+ }
+ const land=object(buildTown);
+ const fleet=[[5.25,-11.1,-.82,0],[-6.3,-9,.88,1],[-10.3,-17,1.16,0],[8.8,-22,.42,1]].map(([x,z,a,k])=>object(g=>makeBoat(g,x,z,a,k)));
+ const effects=buffer([],true),stars=buffer([],true,true),rand=seeded(6363),dust=Array.from({length:123},()=>[rand()*14-7,rand()*4.3+.21,rand()*38-16,rand()*TAU]);
+ function effectsAt(time,mask){
+  const g=mesh(),points=land.lights.slice(),{tube:C,glow:G,beam:L}=g;
+  fleet.forEach((boat,i)=>{
+   let y=sin(time*1.33+i*1.57)*.063;boat.y=y;
+   for(let j=0;j<boat.lights.length;j+=7){let [x,h,z,r,a,b,c]=boat.lights.slice(j,j+7);points.push(x,h+y,z,r,a,b,c)}
+  });
+  lamps.forEach(([x,z],i)=>{
+   const on=(mask>>i)&1,color=on?'#ffbd49':'#49ffe3';
+   C(x,1.49,z,.25,.24,.53,8,color,1.12);G(x,1.49,z,1.45,color);
+   if(!on){
+    const y=2.58+sin(time*3+i)*.09;
+    C(x,y+.074,z,.122,0,.17,5,color,1);C(x,y-.082,z,0,.122,.17,5,color,1);G(x,y,z,.64,color);
+    for(let j=0;j<9;j++){let a=j*TAU/9+time;G(x+.58*sin(a),1.18+.32*sin(a*3+time),z+.58*cos(a),.088,color)}
+   }
+  });
+  for(const [x,y,z,a] of dust){
+   let r=.031+.046*(.5+.5*cos(time*1.84+a*17));
+   G(x+sin(a+time*.63)*.71,y+.26*sin(a+time),z+.4*cos(time*.84+a),r,a>3?'#ffce66':'#7bfff1')
+  }
+  const dir=time*.62;
+  for(let i=0;i<29;i++){let d=i*.77;G(-2+sin(dir)*d,13.-d*.05,-38+cos(dir)*d,.64+d*.076,'#342516')}
+  // A flotilla of lanterns rises after all three harbour lights are lit.
+  if(mask===7)for(let j=0;j<41;j++){
+   let x=sin(j*21.54)*14+.98*sin(time+j),z=-21-cos(j*8.7)*7,y=.14+(time*.72+j*3.726)%16;
+   C(x,y,z,.13,.24,.42,6,'#ff9845',1.08);C(x,y-.16,z,.115,.149,.086,6,'#fff8a5',1);G(x,y,z,.9,'#ff8139')
+  }
+  for(let i=0;i<g.lights.length;i++)points.push(g.lights[i]);
+  effects.set(g.data);stars.set(points);
+ }
+ const tex=gl.createTexture(),depth=gl.createRenderbuffer(),fb=gl.createFramebuffer();
+ gl.bindTexture(gl.TEXTURE_2D,tex);
+ for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
+ for(let p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+ let rw=0,rh=0,eye,F,U,R,lens,t,mask;
+ function bind(p,w,h,mir){
+  gl.useProgram(p.p);
+  for(const [key,v] of [['eye',eye],['F',F],['R',R],['U',U],['mask',mask]])if(p[key])gl.uniform3fv(p[key],v);
+  gl.uniform2fv(p.lens,lens);gl.uniform2f(p.px,w,h);gl.uniform1f(p.t,t);gl.uniform1f(p.mir,mir);
+ }
+ function pass(w,h,m){
+  gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+  gl.bindVertexArray(null);bind(sky,w,h,m);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);
+  bind(basic,w,h,m);gl.uniform3f(basic.shift,0,0,0);paint(land.geo);paint(effects);
+  for(let boat of fleet){gl.uniform3f(basic.shift,0,boat.y,0);paint(boat.geo)}
+  if(m===1){
+   gl.bindVertexArray(null);bind(water,w,h,m);gl.bindTexture(gl.TEXTURE_2D,tex);
+   gl.uniform1i(water.lake,0);gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  bind(sparks,w,h,m);paint(stars,gl.POINTS);gl.depthMask(true);gl.disable(gl.BLEND);
+ }
+ return function render(v){
+  const [x,z,yaw,pitch,time,bits]=v,w=canvas.width,h=canvas.height;
+  eye=[x,1.64,z];t=time;F=[sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch)];
+  R=[cos(yaw),0,sin(yaw)];U=cross(R,F);
+  const f=clamp(.58*Math.max(1,1.14*h/w),.58,.97);
+  lens=[w/h*f,f];mask=[bits&1,(bits>>1)&1,(bits>>2)&1];
+  effectsAt(t,bits);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+  if(rw!==Math.ceil(w/2)||rh!==Math.ceil(h/2)){
+   rw=Math.ceil(w/2);rh=Math.ceil(h/2);
+   gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,rw,rh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+   gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,rw,rh);
+   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+   gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
+   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Water render target unavailable.');
+  }
+  gl.bindTexture(gl.TEXTURE_2D,null);pass(rw,rh,-1);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);pass(w,h,1);
+ }
+}
+
+const $=id=>document.getElementById(id),canvas=$('scene');
+const wrap=a=>Math.atan2(sin(a),cos(a));
+function step(v,dt,sx,fw,turn,sprinting){
+ let [x,z,yaw,pitch,t,mask]=v;
+ yaw=wrap(yaw+turn*1.78*dt);
+ let d=dt*(sprinting?5.15:2.84)/Math.max(1,Math.hypot(sx,fw));
+ // Small axis-separated steps keep the camera sliding along the wharf.
+ const steps=Math.max(1,Math.ceil(d/.058));
+ const dx=(cos(yaw)*sx+sin(yaw)*fw)*d/steps,dz=(sin(yaw)*sx-cos(yaw)*fw)*d/steps;
+ for(let j=0;j<steps;j++){
+  if(canStand(x+dx,z))x+=dx;
+  if(canStand(x,z+dz))z+=dz;
+  for(let i=0;i<3;i++){
+   let [lx,lz]=lamps[i];if((lx-x)**2+(lz-z)**2<1.83**2)mask|=1<<i;
+  }
+ }
+ return [x,z,yaw,pitch,(t+dt)%9999,mask];
+}
+function readCard(bytes){
+ const card=Postcard.read(bytes);
+ if(!card.states.every(([x,z,,, ,m])=>canStand(x,z)&&Number.isInteger(m)))throw Error('This picture contains a position outside the quay.');
+ return card.states;
+}
+// Both paths carry only their 24 rows of camera and lantern data in this page.
+// The original animated files are separate, requested only on explicit download.
+const starts=JSON.parse($('starts').textContent);
+const places={
+ market:{frames:starts.market,frame:17,file:'Lantern-Quay.png',label:'Market Lane'},
+ pier:{frames:starts.pier,frame:10,file:'Pier-Walk.png',label:'Pier Walk'}
+};
+let place=new URLSearchParams(location.search).get('walk')==='pier'?'pier':'market';
+function startWalk(name){
+ place=name;
+ const site=places[name];
+ showPicture(site.frames,site.file,site.frame-1);
+ document.title='Lantern Quay · '+site.label;
+ enter();
+}
+let frames,sourcePNG,active,render;
+let cur=0,live=false,busy=false,playing=false,clock=0,last=0,dirty=true,quality=1;
+let log=[],sampleClock=0,noticeID,joy=null,look=null,boost=false,stopped=false;
+const manual=$('manual'),held=new Set();
+const two=x=>String(x).padStart(2,'0');
+function say(msg,ms=2750){
+ clearTimeout(noticeID);$('announce').textContent=msg;$('announce').hidden=!msg;
+ if(msg)noticeID=setTimeout(()=>{$('announce').hidden=true},ms);
+}
+function setJob(msg){
+ busy=!!msg;$('work').hidden=!busy;
+ if(busy){$('job').textContent=msg;$('progress').removeAttribute('value');release();play(false)}
+}
+function play(yes){
+ playing=yes;clock=0;
+ $('playIcon').setAttribute('href',yes?'#i-pause':'#i-play');
+ $('play').setAttribute('aria-label',yes?'Pause postcard':'Play postcard');
+}
+function select(i){
+ cur=clamp(i,0,23);active=frames[cur].slice();
+ $('frame').value=cur+1;$('current').textContent=two(cur+1);dirty=true;
+}
+function release(){
+ held.clear();joy=look=null;$('knob').style.transform='';
+}
+function showPicture(card,src,idx=23){
+ release();play(false);frames=card;sourcePNG=src;live=false;log=[];
+ document.body.classList.remove('live');
+ $('walk').hidden=$('back').hidden=true;$('hero').hidden=false;
+ $('save').title='Download this 24-frame PNG';select(idx);say('');
+}
+function enter(){
+ if(busy||live||manual.open||stopped)return;
+ play(false);release();live=true;active=frames[cur].slice();last=performance.now();
+ log=[active.slice()];sampleClock=0;dirty=true;
+ document.body.classList.add('live');
+ $('walk').hidden=$('back').hidden=false;$('hero').hidden=true;
+ $('save').title='Save the last two seconds as a playable PNG';
+ updateGoal();say(active[5]===7?'All three lanterns are lit. Look over the water.':active[5]===3?'Walk up to the last lantern.':'Walk up to the turquoise lanterns.',2400);
+}
+function back(){
+ if(!busy&&live){showPicture(frames,sourcePNG,cur);say('Back at frame '+(cur+1)+'.')}
+}
+function updateGoal(){
+ const [x,z,yaw,,,bits]=active;
+ const count=(bits&1)+(bits>>1&1)+(bits>>2&1);
+ $('count').textContent=count+' / 3 lit';
+ $('lamps').textContent=[1,2,4].map(b=>bits&b?'◆':'◇').join('');
+ let goal=null,dist=Infinity;
+ lamps.forEach((p,i)=>{
+  let d=Math.hypot(p[0]-x,p[1]-z);
+  if(!(bits>>i&1)&&d<dist){dist=d;goal=p}
+ });
+ if(!goal)goal=[0,-29,'Sky lanterns released'];
+ $('needle').style.transform='rotate('+(Math.atan2(goal[0]-x,z-goal[1])-yaw)+'rad)';
+ $('goal').textContent=goal[2]+(count<3?' · '+Math.ceil(dist)+' m':'');
+}
+function resize(){
+ const w=innerWidth,h=innerHeight,scale=Math.min(devicePixelRatio||1.0,1.65,Math.sqrt(1770000/(w*h)))*quality;
+ const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;dirty=true}
+}
+function advance(dt){
+ let key=k=>held.has(k)?1:0;
+ const old=active[5];
+ active=step(active,dt,clamp(key('KeyD')-key('KeyA')+(joy?joy.x:0),-1,1),
+  clamp(key('KeyW')+key('ArrowUp')-key('KeyS')-key('ArrowDown')+(joy?joy.y:0),-1,1),
+  key('ArrowRight')-key('ArrowLeft'),boost||key('ShiftLeft')||key('ShiftRight'));
+ sampleClock+=dt;
+ if(sampleClock>=1/12){
+  sampleClock-=1/12;log.push(active.slice());if(log.length>24)log.shift();updateGoal()
+ }
+ if(old!==active[5]){
+  updateGoal();say(active[5]===7?'All three lit. Watch the sky over the harbor.':'Lantern lit · follow the arrow',2400);
+ }
+ dirty=true;
+}
+let slow=0;
+function tick(now){
+ if(stopped)return;
+ requestAnimationFrame(tick);
+ const elapsed=(now-last)/1000,dt=clamp(elapsed,0,.09);last=now;
+ if(busy||document.hidden)return;
+ if(!manual.open){
+  if(live)advance(dt);
+  else if(playing){
+    clock+=dt*12;
+    if(clock>=1){const i=cur+Math.floor(clock);clock%=1;select(i);if(i>=23)play(false)}
+  }
+ }
+ if(dirty){
+  if((live||playing)&&elapsed>.058){if(++slow>9&&quality>.55){quality=Math.max(.55,quality*.78);resize();slow=0}}
+  else slow=Math.max(0,slow-1);
+  render(active);dirty=false;
+ }
+}
+function recording(){
+ // Always finish on the exact view selected by the person saving the picture.
+ const end=active.slice(),rows=log.slice(-23).map(p=>p.slice());
+ if(rows.length&&rows[rows.length-1][4]===end[4])rows.pop();
+ rows.push(end);
+ while(rows.length<24)rows.unshift(rows[0].slice());
+ return rows;
+}
+function download(source,name){
+ const original=typeof source==='string';
+ const url=original?'cards/'+source:URL.createObjectURL(source),a=document.createElement('a');
+ a.href=url;a.download=original?source:name;document.body.appendChild(a);a.click();a.remove();
+ if(!original)setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+async function save(){
+ if(busy||stopped)return;
+ if(!live){
+  play(false);download(sourcePNG,'Lantern-Quay-walk.png');say('Use the original PNG with this player.');return;
+ }
+ const rows=recording();
+ setJob('Saving your walk…');
+ try{
+  if(typeof CompressionStream==='undefined')throw Error('Saving needs a newer browser with CompressionStream support.');
+  const width=640,height=360;
+  const temp=document.createElement('canvas');temp.width=width;temp.height=height;
+  const ctx=temp.getContext('2d',{willReadFrequently:true,alpha:false});
+  canvas.width=width;canvas.height=height;
+  const data=await Postcard.encode(rows,i=>{
+    render(rows[i]);ctx.drawImage(canvas,0,0);
+    return ctx.getImageData(0,0,width,height).data;
+   },{width,height,onprogress:async n=>{
+    $('progress').value=n;$('job').textContent='Saving frame '+n+' of 24';
+    await new Promise(resolve=>setTimeout(resolve,4))
+   }});
+  const check=readCard(new Uint8Array(await data.arrayBuffer()));
+  if(JSON.stringify(check)!==JSON.stringify(rows))throw Error('The picture failed its position check. Please try again.');
+  download(data,'Lantern-Quay-walk.png');showPicture(check,data);
+  say('Your walk is ready. Play it or step back in.',3900)
+ }catch(e){say(e.message||'Export unavailable in this browser.',6000)}
+ finally{setJob('');resize();dirty=true;last=performance.now()}
+}
+async function openFile(file){
+ if(!file||busy||stopped)return;
+ setJob('Reading picture…');
+ try{
+  if(file.size>Postcard.limit)throw Error('This picture exceeds the 32 MiB limit.');
+  const bytes=new Uint8Array(await file.arrayBuffer()),card=readCard(bytes);
+  showPicture(card,new Blob([bytes],{type:'image/png'}));
+  say('24 frames opened. Step inside or pick another moment.');
+ }catch(e){say(e.message||'Choose a Lantern Quay PNG.',4600)}
+ finally{setJob('');last=performance.now()}
+}
+$('play').onclick=()=>{if(!playing&&cur===23)select(0);play(!playing)};
+$('frame').oninput=e=>{play(false);select(Number(e.target.value)-1)};
+$('enter').onclick=enter;$('back').onclick=back;$('save').onclick=save;
+$('open').onclick=()=>{release();play(false);$('input').click()};
+$('input').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
+$('help').onclick=()=>{release();play(false);manual.showModal()};
+$('close').onclick=$('resume').onclick=()=>manual.close();
+$('home').onclick=()=>{manual.close();startWalk('market')};
+$('pier').onclick=()=>{manual.close();startWalk('pier')};
+$('retry').onclick=()=>location.reload();
+$('run').onclick=()=>{boost=!boost;$('run').setAttribute('aria-pressed',String(boost))};
+document.ondragover=e=>{e.preventDefault();if(!busy&&!manual.open)document.body.classList.add('drop')};
+document.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drop')};
+document.ondrop=e=>{e.preventDefault();document.body.classList.remove('drop');if(!manual.open)openFile(e.dataTransfer.files[0])};
+document.addEventListener('keydown',e=>{
+ if(busy||manual.open||stopped||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.code==='Escape'){back();return}
+ if(!live&&e.target===$('frame')&&e.code.startsWith('Arrow'))return;
+ if(!live&&e.code==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();enter();return}
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code))return;
+ if(!live&&e.code.startsWith('Shift'))return;
+ e.preventDefault();if(!live)enter();held.add(e.code);
+});
+document.addEventListener('keyup',e=>held.delete(e.code));
+window.addEventListener('blur',release);
+document.addEventListener('visibilitychange',()=>{release();last=performance.now()});
+window.addEventListener('resize',()=>{if(!busy)resize()});
+canvas.onpointerdown=e=>{
+ if(busy||look||manual.open||e.button!==0||stopped)return;
+ if(!live)enter();
+ canvas.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY};
+};
+canvas.onpointermove=e=>{
+ if(!live||!look||e.pointerId!==look.id)return;
+ const sensitivity=clamp(2.4/Math.min(innerWidth,innerHeight),.0023,.0055);
+ active[2]=wrap(active[2]+(e.clientX-look.x)*sensitivity);
+ active[3]=clamp(active[3]-(e.clientY-look.y)*sensitivity,-1.26,1.26);
+ look.x=e.clientX;look.y=e.clientY;
+};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(look&&e.pointerId===look.id)look=null};
+const stick=$('stick');
+function tilt(e){
+ if(!joy||e.pointerId!==joy.id)return;
+ const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=r.top+r.height/2-e.clientY;
+ const scale=Math.max(32,Math.hypot(x,y));
+ joy.x=x/scale;joy.y=y/scale;
+ $('knob').style.transform='translate('+joy.x*28+'px,'+(-joy.y*28)+'px)'
+}
+stick.onpointerdown=e=>{
+ if(!live||joy)return;
+ stick.setPointerCapture(e.pointerId);joy={id:e.pointerId,x:0,y:0};tilt(e);
+ if(Math.hypot(joy.x,joy.y)<.35){joy.y=.83;$('knob').style.transform='translateY(-23px)'}
+};
+stick.onpointermove=tilt;
+stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(joy&&joy.id===e.pointerId){joy=null;$('knob').style.transform=''}};
+function fail(reason){
+ stopped=true;release();setJob('');$('reason').textContent=reason;$('failure').hidden=false;
+ $('fallback').src='previews/'+place+'.jpg';$('fallback').alt=places[place].label+' at night';
+ $('fallback').hidden=false;canvas.hidden=true;
+}
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('The graphics context was lost. Reload the player and reopen your saved PNG.')});
+try{
+ resize();render=createHarbor(canvas);startWalk(place);
+ render(active);dirty=false;
+ last=performance.now();requestAnimationFrame(tick);
+}catch(e){fail(e.message||'Open the player with WebGL 2 enabled.')}
+
+
+})();
+</script>
+</body></html>
