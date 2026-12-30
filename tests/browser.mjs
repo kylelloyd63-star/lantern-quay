@@ -302,7 +302,27 @@ async function run(){
       assert.match(await state(p,'subtitle'),/unverified/);
       const copy=await download(p);
       assert.equal(sha(copy.bytes),sha(original));assert((await p.evaluate(()=>window.__notices.join('\n'))).includes('unverified'));
-      await p.context().close();ok('missing image decoder disclosed on open and re-save');
+      await p.waitForFunction(()=>!document.getElementById('announce').textContent);
+      for(const [width,height] of [[320,180],[320,480],[800,360],[1024,600]]){
+        await p.setViewportSize({width,height});
+        const flag=p.locator('#flag');
+        assert(await flag.isVisible());assert.match(await flag.textContent(),/unverified/);
+        const button=await p.locator('#enter').boundingBox(),box=await flag.boundingBox();
+        assert(box.x>=button.x&&box.y>=button.y&&box.x+box.width<=button.x+button.width&&box.y+box.height<=button.y+button.height);
+        assert(button.y+button.height<=height&&button.x+button.width<=width);
+        assert((await p.locator('#frame').boundingBox()).width>=100);
+      }
+      await click(p,'help');await click(p,'pier');await click(p,'back');
+      assert(await p.locator('#flag').isHidden());
+      await p.context().close();ok('missing decoder warning persists at short heights and clears on a new walk');
+    }
+    {
+      const p=await open(file,'?walk=market',{hasTouch:true,isMobile:true,viewport:{width:320,height:480}});
+      const tip=p.locator('#announce');
+      assert(await tip.isVisible());assert.match(await tip.textContent(),/turquoise/);
+      const box=await tip.boundingBox(),stick=await p.locator('#stick').boundingBox(),sprint=await p.locator('#run').boundingBox();
+      assert(box.x>stick.x+stick.width&&box.x+box.width<sprint.x);
+      await p.context().close();ok('short-screen guidance keeps both touch controls clear');
     }
     {
       const p=await open(file,'?walk=pier');

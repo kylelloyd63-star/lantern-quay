@@ -42,7 +42,7 @@ SOFTWARE.
 <meta property="og:image:alt" content="Lanterns and flags over Market Lane at dusk, facing the harbor lighthouse">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f1110">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'sha256-Qeuz/wt2e3Fn3X9IVM0e5HPM6wLZfDr6VB4GNmg8fkY='; script-src 'sha256-LClAk2oAdLo+EEMM5jzxh3FZKQ9CmlMPJ1pq/unnSHA='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'sha256-4FWapTm4QHl4zGGUBD56XviKudCVD4C3EWNtaVz3fpk='; script-src 'sha256-O9XThrPlyBidzkfLhZcu8afM2n/UleqI/Y5onzo+bfg='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%230d2230%27/%3E%3Cpath d=%27M20 4 32 25Q20 42 8 25ZM20 13 12 26 20 21 28 26Z%27 fill=%27%2391f6d3%27 fill-rule=%27evenodd%27/%3E%3C/svg%3E">
 <title>Lantern Quay · A playable PNG by Dripstatic Studios</title>
 <style>
@@ -90,6 +90,7 @@ h1,h2{font:500 clamp(46px,6.4vw,98px)/1.04 Georgia,'Times New Roman',serif;lette
 #subtitle{font-size:clamp(14px,1.32vw,18px);display:block;letter-spacing:-.014em;margin-top:8px}
 .cta{background:var(--sea);border-color:var(--sea);color:#0d312c;box-shadow:0 6px 34px #12352025}
 #enter{font-size:18px;padding:0 27px;gap:20px;height:62px;border-radius:19px;flex-shrink:0;letter-spacing:-.03em}
+#flag{display:block;font-size:12px}
 #enter svg{width:25px;height:25px}
 .cta:hover{color:#082e26;background:#c6ffe7;transform:translateY(-2px)}
 .timeline{margin-top:clamp(16px,3vh,32px);border-top:1px solid var(--line);gap:18px;padding-top:14px}
@@ -197,7 +198,7 @@ body:has(>noscript p)>:not(noscript){display:none!important}
  #again button svg{display:none}
  #touchTip,#format{display:none}
  #announce{top:46%;font-size:12px;padding:8px 12px}
- .live #announce{top:auto;bottom:14px;max-width:42%}
+ .live #announce{top:auto;bottom:14px;max-width:min(42%,100% - 228px);padding:6px}
 }
 @media (max-width:440px){
  #tips span:nth-child(2){display:none}
@@ -210,7 +211,7 @@ body:has(>noscript p)>:not(noscript){display:none!important}
 }
 @media (forced-colors:active){
  :focus-visible{outline:3px solid Highlight!important;outline-offset:-6px!important}
- #run[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+ #run[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;outline-color:HighlightText!important}
 }
 @media(max-height:300px){
  #quest{top:60px;left:50%;transform:translateX(-50%);padding:5px 8px;white-space:nowrap}
@@ -263,7 +264,7 @@ body:has(>noscript p)>:not(noscript){display:none!important}
  <div class="mainrow">
   <div id="caption"><h1>Lantern Quay</h1><p id="subtitle">Pick a frame. Walk into the picture.</p></div>
   <div id="again"><button id="restore" hidden>Resume walk</button>
-  <button class="cta" id="enter">Step inside <svg viewBox="0 0 24 24"><path d="M3 12h13m-5-5 5 5-5 5M7 7V3h14v18H7v-4"/></svg></button></div>
+  <button class="cta" id="enter"><span>Step inside<small id="flag" hidden>Image unverified</small></span><svg viewBox="0 0 24 24"><path d="M3 12h13m-5-5 5 5-5 5M7 7V3h14v18H7v-4"/></svg></button></div>
  </div>
  <div class="timeline">
   <button id="play" aria-label="Play postcard" class="square"><svg aria-hidden="true"><use id="playIcon" href="#i-play"/></svg></button>
@@ -354,8 +355,7 @@ const Postcard = (() => {
     return b;
   }
 
-  // Each subsequent frame replaces only the rectangle that changed. A 1x1
-  // identical patch keeps a still frame on the timeline at the same duration.
+  // A 1x1 patch keeps still frames on the timeline.
   function bounds(now, prev, width, height) {
     if (!prev) return [0,0,width,height];
     let left=width, right=-1, top=height, bottom=-1;
@@ -413,15 +413,14 @@ const Postcard = (() => {
       parts.push(i ? chunk('fdAT',u32(seq++),packed) : chunk('IDAT',packed));
       if (onprogress) await onprogress(i+1,count);
     }
-    // Keep the image header short so APNG detection works on a short initial read.
+    // Keep animation metadata near the start.
     parts.push(meta,chunk('IEND'));
     const image = new Blob(parts,{type:'image/png'});
     valid(image.size <= limit);
     return image;
   }
 
-  // Only read our own bounded record. The PNG pixels are for image viewers.
-  // CRC checks catch accidental damage. They do not authenticate a sender.
+  // CRC detects damage, not authorship.
   function read(b, patches) {
     valid(b instanceof Uint8Array && b.length <= limit && signature.every((v,i) => b[i]===v));
     const view = new DataView(b.buffer,b.byteOffset,b.length);
@@ -466,7 +465,7 @@ const Postcard = (() => {
   return Object.freeze({limit,encode,read});
 })();
 
-// A compact triangle builder for the little town. +Y is up. A unit is about a metre.
+// +Y is up. One unit is about a metre.
 const PI=Math.PI, TAU=PI*2, sin=Math.sin, cos=Math.cos;
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 function seeded(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
@@ -1428,7 +1427,7 @@ function showPicture(card,src,idx=23){
  document.body.classList.remove('live');
  $('walk').hidden=$('back').hidden=true;$('hero').hidden=false;
  $('save').title='Keep this 24-frame PNG';
- $('unverified').hidden=pixelsOK;
+ $('flag').hidden=$('unverified').hidden=pixelsOK;
  $('subtitle').textContent=pixelsOK?'Pick a frame. Walk into the picture.':'Image unverified. Only walk data was checked.';select(idx);say('');
  $('restore').hidden=!draft;
  if(!busy)$(draft?'restore':'enter').focus({preventScroll:true});

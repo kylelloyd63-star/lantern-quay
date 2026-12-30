@@ -55,12 +55,28 @@ try{
  });
  report.contrast=contrast;
  for(const [sel,ratio] of contrast)assert(ratio>=4.5,sel+' has insufficient HUD contrast on a white background ('+ratio+')');
- await p.emulateMedia({forcedColors:'active'});
- await p.locator('#run').focus();assert(await ring());
- const base=await p.locator('#run').evaluate(el=>getComputedStyle(el).backgroundColor);
- await p.keyboard.press('Enter');
- assert.notEqual(await p.locator('#run').evaluate(el=>getComputedStyle(el).backgroundColor),base);
- await p.keyboard.press('Enter');await p.emulateMedia({forcedColors:'none'});
+ const run=p.locator('#run');
+ report.forcedColors=[];
+ for(const colorScheme of ['light','dark']){
+  await p.emulateMedia({forcedColors:'active',colorScheme});
+  await run.focus();
+  const states=[];
+  for(const pressed of [false,true]){
+   assert(await ring());
+   assert.equal(await run.getAttribute('aria-pressed'),String(pressed));
+   const colors=await run.evaluate(el=>{
+    const s=getComputedStyle(el);
+    return {fill:s.backgroundColor,outline:s.outlineColor,ink:s.color};
+   });
+   assert.notEqual(colors.outline,colors.fill,'Focus indicator blends into Sprint');
+   if(pressed)assert.equal(colors.outline,colors.ink);
+   states.push(colors);
+   await p.keyboard.press('Enter');
+  }
+  assert.notEqual(states[0].fill,states[1].fill);
+  report.forcedColors.push({colorScheme,states});
+ }
+ await p.emulateMedia({forcedColors:'none'});
  await p.focus('#scene');await check('live');
  await p.locator('#help').press('Enter');
  assert(await p.getByRole('dialog',{name:'Send a walk.'}).isVisible());
